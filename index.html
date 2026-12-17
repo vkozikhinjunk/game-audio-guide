@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Игровой звук с нуля</title>
+<meta name="claude:search" content="Интерактивный гайд по звуку в играх для новичка: карта понятий, четыре звуковые лаборатории в браузере (прыжок, выстрел из слоёв, шаги с вариациями, адаптивная музыка) и пошаговый план на месяц из 20 дней с галочками. Каждая неделя заканчивается игровым билдом в Godot. Курс по геймаудио, саунд-дизайну и аудио-имплементации.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<nav class="strip" aria-label="Разделы гайда">
+  <div class="strip-inner">
+    <a class="ch" href="#map"><span class="leds none" aria-hidden="true"><i></i></span>Карта</a>
+    <a class="ch" href="#tools"><span class="leds none" aria-hidden="true"><i></i></span>Инструменты</a>
+    <a class="ch" href="#week-1"><span class="leds" aria-hidden="true"><i data-led="1"></i><i data-led="2"></i><i data-led="3"></i><i data-led="4"></i><i data-led="5"></i></span>Неделя 1</a>
+    <a class="ch" href="#week-2"><span class="leds" aria-hidden="true"><i data-led="6"></i><i data-led="7"></i><i data-led="8"></i><i data-led="9"></i><i data-led="10"></i></span>Неделя 2</a>
+    <a class="ch" href="#week-3"><span class="leds" aria-hidden="true"><i data-led="11"></i><i data-led="12"></i><i data-led="13"></i><i data-led="14"></i><i data-led="15"></i></span>Неделя 3</a>
+    <a class="ch" href="#week-4"><span class="leds" aria-hidden="true"><i data-led="16"></i><i data-led="17"></i><i data-led="18"></i><i data-led="19"></i><i data-led="20"></i></span>Неделя 4</a>
+    <a class="ch" href="#next"><span class="leds none" aria-hidden="true"><i></i></span>Дальше</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================== КАРТА ============================== -->
+<section class="view" data-view="map" id="view-map">
+
+  <header class="hero">
+    <p class="eyebrow">Гайд на месяц · 20 дней · 4 билда</p>
+    <h1>Игровой звук с нуля</h1>
+    <p class="lead">За месяц ты сделаешь четыре маленькие игры, в которых каждый звук твой: прыжок, выстрел, лес с пещерой и музыка, которая меняется от действий игрока. Начинаем прямо здесь, в браузере. Надень наушники.</p>
+    <ul class="rules">
+      <li><b>Каждый день что-то звучит</b>Ни одного дня чистой теории. Прочитал абзац, сделал, услышал.</li>
+      <li><b>Каждая неделя заканчивается билдом</b>Игра, которую можно запустить и отправить другу. Пусть крошечная.</li>
+      <li><b>Готовое лучше идеального</b>Кривой звук в игре полезнее гениального звука в голове.</li>
+    </ul>
+    <p class="total" data-total>Сделано шагов: 0</p>
+  </header>
+
+  <h2>Пять идей, на которых всё держится</h2>
+  <p>Сначала уложи в голове общую картину. Под каждой идеей есть лаборатория: крути ручки и слушай. На всё уйдёт минут двадцать.</p>
+
+  <!-- Идея 1 -->
+  <div class="idea">
+    <span class="idea-num">1</span>
+    <div>
+      <h3>Звук в игре — это реакция, а не дорожка</h3>
+      <p>В кино звукорежиссёр точно знает, что случится на сорок третьей секунде. В игре никто не знает, когда игрок прыгнет и сколько раз. Поэтому ты делаешь набор правил: «когда случилось это, сыграй вот это». То, что случилось, называют событием (event): прыжок, приземление, подбор монеты.</p>
+      <p>Ниже игра, в которой звук прыжка придумываешь ты.</p>
+    </div>
+
+    <section class="lab" aria-labelledby="lab1-title">
+      <div class="lab-head">
+        <span class="lab-tag">Лаборатория 1</span>
+        <h3 id="lab1-title">Прыгун</h3>
+        <button type="button" id="jump-sound" aria-pressed="true">Звук включён</button>
+      </div>
+      <canvas id="jump-canvas" width="720" height="220" tabindex="0" aria-label="Мини-игра. Клик или пробел: прыжок. Собирай монеты в воздухе."></canvas>
+      <div class="row">
+        <span class="row-label">Волна</span>
+        <button type="button" data-wave="sine">Синус</button>
+        <button type="button" data-wave="triangle">Треугольник</button>
+        <button type="button" data-wave="square">Квадрат</button>
+        <button type="button" data-wave="sawtooth">Пила</button>
+      </div>
+      <div class="knobs">
+        <div class="knob">
+          <label for="jump-freq">Начальная высота <output id="jump-freq-o" for="jump-freq"></output></label>
+          <input type="range" id="jump-freq" min="80" max="1200" step="10" value="300">
+        </div>
+        <div class="knob">
+          <label for="jump-slide">Скольжение <output id="jump-slide-o" for="jump-slide"></output></label>
+          <input type="range" id="jump-slide" min="-2" max="2" step="0.1" value="1">
+        </div>
+        <div class="knob">
+          <label for="jump-len">Длина <output id="jump-len-o" for="jump-len"></output></label>
+          <input type="range" id="jump-len" min="0.05" max="0.6" step="0.01" value="0.18">
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Готовые</span>
+        <button type="button" data-jump-preset="spring">Пружинка</button>
+        <button type="button" data-jump-preset="robot">Тяжёлый робот</button>
+        <button type="button" data-jump-preset="frog">Лягушка</button>
+        <button type="button" data-jump-preset="drop">Капля</button>
+      </div>
+    </section>
+
+    <span></span>
+    <div class="try">
+      <b>Попробуй</b>
+      <ol>
+        <li>Выключи звук кнопкой справа сверху и поиграй двадцать секунд. Включи обратно. Чувствуешь, что у прыжка появился вес?</li>
+        <li>Не меняя игру, сделай прыжок для тяжёлого робота, потом для лягушки. Персонаж на экране тот же, а кажется другим.</li>
+        <li>Собери пять монет подряд. Каждая звучит выше предыдущей: игра звуком сообщает «ты в серии». Пропусти монету, и серия начнётся заново.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Идея 2 -->
+  <div class="idea">
+    <span class="idea-num">2</span>
+    <div>
+      <h3>Звук собирают из слоёв</h3>
+      <p>Почти ни один игровой звук не записан целиком с натуры. Выстрел в игре складывают из трёх частей: резкий щелчок в начале (атака), низкий удар (тело) и затухающее эхо (хвост). Источники могут быть какие угодно: хлопок двери, удар по дивану, шум из синтезатора.</p>
+      <p>Тебе как барабанщику это знакомо. В звуке бочки тоже слышны отдельно клик колотушки и низкий гул корпуса.</p>
+    </div>
+
+    <section class="lab" aria-labelledby="lab2-title">
+      <div class="lab-head">
+        <span class="lab-tag">Лаборатория 2</span>
+        <h3 id="lab2-title">Выстрел из трёх слоёв</h3>
+        <button type="button" class="fire" id="shot-fire">Выстрел</button>
+      </div>
+      <div class="layers">
+        <div class="layer" id="shot-click-row">
+          <label class="check"><input type="checkbox" id="shot-click-on" checked><span>Щелчок<small>атака</small></span></label>
+          <div class="bar-track"><div class="bar" id="shot-click-bar"></div></div>
+          <div class="knob">
+            <label for="shot-click-val">Резкость <output id="shot-click-o" for="shot-click-val"></output></label>
+            <input type="range" id="shot-click-val" min="1200" max="6000" step="100" value="3500">
+          </div>
+          <button type="button" class="solo" id="shot-click-solo" aria-label="Послушать только щелчок">▶</button>
+        </div>
+        <div class="layer" id="shot-body-row">
+          <label class="check"><input type="checkbox" id="shot-body-on" checked><span>Удар<small>тело</small></span></label>
+          <div class="bar-track"><div class="bar" id="shot-body-bar"></div></div>
+          <div class="knob">
+            <label for="shot-body-val">Калибр <output id="shot-body-o" for="shot-body-val"></output></label>
+            <input type="range" id="shot-body-val" min="80" max="260" step="5" value="170">
+          </div>
+          <button type="button" class="solo" id="shot-body-solo" aria-label="Послушать только удар">▶</button>
+        </div>
+        <div class="layer" id="shot-tail-row">
+          <label class="check"><input type="checkbox" id="shot-tail-on" checked><span>Эхо<small>хвост</small></span></label>
+          <div class="bar-track"><div class="bar" id="shot-tail-bar"></div></div>
+          <div class="knob">
+            <label for="shot-tail-val">Пространство <output id="shot-tail-o" for="shot-tail-val"></output></label>
+            <input type="range" id="shot-tail-val" min="0.12" max="1.8" step="0.02" value="0.7">
+          </div>
+          <button type="button" class="solo" id="shot-tail-solo" aria-label="Послушать только эхо">▶</button>
+        </div>
+      </div>
+      <div class="axis" aria-hidden="true"><span>0 с</span><span>0,5</span><span>1</span><span>1,5</span><span>2 с</span></div>
+      <div class="row">
+        <span class="row-label">Готовые</span>
+        <button type="button" data-shot-preset="pistol">Пистолет</button>
+        <button type="button" data-shot-preset="cannon">Пушка</button>
+        <button type="button" data-shot-preset="silenced">С глушителем</button>
+      </div>
+      <p class="lab-hint">Полоски показывают, сколько длится каждый слой. Щелчок длится сотые доли секунды, но без него выстрел не «бьёт».</p>
+    </section>
+
+    <span></span>
+    <div class="try">
+      <b>Попробуй</b>
+      <ol>
+        <li>Послушай каждый слой отдельно кнопкой ▶. По отдельности они звучат бедно, вместе получается выстрел.</li>
+        <li>Сними галочку с щелчка: пропала резкость. Сними с удара: пропала сила.</li>
+        <li>Двигай «Пространство». Короткий хвост звучит как выстрел в комнате, длинный как в каньоне. Место действия рассказывает именно хвост.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Идея 3 -->
+  <div class="idea">
+    <span class="idea-num">3</span>
+    <div>
+      <h3>Одинаковый повтор ухо замечает сразу</h3>
+      <p>Шаг в игре звучит сотни раз за минуту. Если это один и тот же файл, мозг через три секунды слышит стук швейной машинки и перестаёт верить в происходящее. Это называют «пулемётным эффектом».</p>
+      <p>Лечится в два приёма: несколько записей одного звука (вариации) и небольшой случайный сдвиг высоты и громкости при каждом проигрывании.</p>
+    </div>
+
+    <section class="lab" aria-labelledby="lab3-title">
+      <div class="lab-head">
+        <span class="lab-tag">Лаборатория 3</span>
+        <h3 id="lab3-title">Восемь шагов</h3>
+      </div>
+      <div class="row">
+        <button type="button" id="steps-same">Один файл 8 раз</button>
+        <button type="button" class="fire" id="steps-var">С вариациями</button>
+      </div>
+      <div class="steps-viz" id="steps-viz" aria-hidden="true"><i>·</i><i>·</i><i>·</i><i>·</i><i>·</i><i>·</i><i>·</i><i>·</i></div>
+      <div class="knobs">
+        <div class="knob">
+          <label for="steps-n">Записей шага <output id="steps-n-o" for="steps-n"></output></label>
+          <input type="range" id="steps-n" min="1" max="5" step="1" value="4">
+        </div>
+        <div class="knob">
+          <label for="steps-pitch">Разброс высоты <output id="steps-pitch-o" for="steps-pitch"></output></label>
+          <input type="range" id="steps-pitch" min="0" max="20" step="1" value="8">
+        </div>
+        <div class="knob">
+          <label for="steps-vol">Разброс громкости <output id="steps-vol-o" for="steps-vol"></output></label>
+          <input type="range" id="steps-vol" min="0" max="6" step="0.5" value="3">
+        </div>
+      </div>
+      <p class="lab-hint">Цифра в клетке показывает, какая запись сыграла. Клетка выше или ниже: высота сдвинулась.</p>
+    </section>
+
+    <span></span>
+    <div class="try">
+      <b>Попробуй</b>
+      <ol>
+        <li>Нажми «Один файл 8 раз», потом «С вариациями». Сравни: во втором случае кажется, что идёт живой человек.</li>
+        <li>Поставь одну запись и разброс высоты 20 %. Уже лучше, но слышно, что звук один. Теперь пять записей и разброс 0. Хорошо работает только сочетание.</li>
+        <li>Найди перебор: при каком разбросе шаги начинают звучать как разные люди?</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Идея 4 -->
+  <div class="idea">
+    <span class="idea-num">4</span>
+    <div>
+      <h3>Музыка и микс следят за игрой</h3>
+      <p>Музыка в игре сделана из слоёв и кусков, которые движок включает по ситуации. Пока спокойно, играют одни барабаны. Рядом враг, и добавляется бас. Это адаптивная музыка.</p>
+      <p>Микс тоже живой. На паузе музыку приглушают фильтром, будто она за стеной. Во время взрыва всё остальное на мгновение делают тише, чтобы взрыв казался громче.</p>
+    </div>
+
+    <section class="lab" aria-labelledby="lab4-title">
+      <div class="lab-head">
+        <span class="lab-tag">Лаборатория 4</span>
+        <h3 id="lab4-title">Музыка, которая слушает игру</h3>
+        <button type="button" class="fire" id="music-play" aria-pressed="false">Играть</button>
+      </div>
+      <div class="grid16" id="drum-grid"></div>
+      <div class="knobs">
+        <div class="knob">
+          <label for="music-danger">Опасность <output id="music-danger-o" for="music-danger"></output></label>
+          <input type="range" id="music-danger" min="0" max="100" step="1" value="30">
+        </div>
+        <div class="knob">
+          <label for="music-bpm">Темп <output id="music-bpm-o" for="music-bpm"></output></label>
+          <input type="range" id="music-bpm" min="70" max="160" step="1" value="104">
+        </div>
+        <div class="row">
+          <button type="button" id="music-pause" aria-pressed="false">Игра на паузе</button>
+          <button type="button" id="music-clear">Очистить бит</button>
+        </div>
+      </div>
+      <div class="chips" aria-label="Какие слои сейчас звучат">
+        <span class="lchip" id="layer-beat">Бит</span>
+        <span class="lchip" id="layer-bass">Бас · от 25 %</span>
+        <span class="lchip" id="layer-arp">Арпеджио · от 50 %</span>
+        <span class="lchip" id="layer-alarm">Тревога · от 75 %</span>
+      </div>
+    </section>
+
+    <span></span>
+    <div class="try">
+      <b>Попробуй</b>
+      <ol>
+        <li>Набей свой бит: клетки включаются кликом, в ряду шестнадцать шестнадцатых.</li>
+        <li>Запусти и медленно веди «Опасность» от 0 до 100. Слои входят по одному и не сбивают ритм. Приём называется вертикальным наслоением (vertical layering).</li>
+        <li>Нажми «Игра на паузе». Музыка та же, но с обрезанным верхом. Это фильтр низких частот, тот же приём используют для звука под водой.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Идея 5 -->
+  <div class="idea">
+    <span class="idea-num">5</span>
+    <div>
+      <h3>Работа идёт по кругу: от источника до билда</h3>
+      <p>Любой звук в любой игре проходит один и тот же путь. Весь месяц ты будешь ходить по нему, каждый раз чуть быстрее.</p>
+    </div>
+  </div>
+  <ol class="flow">
+    <li class="design"><b>Источник</b>Записал на телефон, собрал на синтезаторе или взял из библиотеки.</li>
+    <li class="design"><b>Редактор</b>Обрезал, сложил слои, обработал, сохранил файл.</li>
+    <li class="impl"><b>Движок</b>Привязал к событию, добавил вариации, отправил на шину.</li>
+    <li class="impl"><b>Микс</b>Выставил громкости, эффекты и приоритеты.</li>
+    <li><b>Билд</b>Запустил, послушал в игре, вернулся к первому шагу.</li>
+  </ol>
+  <p class="flow-key"><i class="k1"></i>саунд-дизайн<i class="k2"></i>имплементация (внедрение звука в игру)</p>
+  <p>Главное правило круга: оценивать звук можно только в игре. В редакторе он один, а под картинку и вместе с остальными звуками совсем другой.</p>
+
+  <h2>Какие звуки есть в игре</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Группа</th><th>Примеры</th><th>Когда в гайде</th></tr></thead>
+      <tbody>
+        <tr><td>Действия игрока</td><td>Прыжок, приземление, подбор предмета</td><td>Неделя 1</td></tr>
+        <tr><td>Фоли</td><td>Шаги, шорох одежды, всё телесное</td><td>Неделя 1</td></tr>
+        <tr><td>Оружие и удары</td><td>Выстрел, перезарядка, попадание, взрыв</td><td>Неделя 2</td></tr>
+        <tr><td>Интерфейс</td><td>Наведение, клик, открытие меню, пауза</td><td>Неделя 2</td></tr>
+        <tr><td>Эмбиент</td><td>Лес, пещера, костёр, ветер</td><td>Неделя 3</td></tr>
+        <tr><td>Музыка</td><td>Слои, переходы, короткие сигналы</td><td>Неделя 3</td></tr>
+        <tr><td>Голос</td><td>Реплики, крики, озвучка</td><td>После гайда</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Кто этим занимается</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Роль</th><th>Что делает</th></tr></thead>
+      <tbody>
+        <tr><td>Саунд-дизайнер</td><td>Придумывает и создаёт сами звуки: записывает, синтезирует, собирает из слоёв.</td></tr>
+        <tr><td>Технический саунд-дизайнер</td><td>Встраивает звук в игру: события, вариации, параметры, микс. В вакансиях также audio implementer.</td></tr>
+        <tr><td>Композитор</td><td>Пишет музыку и делит её на слои и куски, чтобы она могла меняться.</td></tr>
+        <tr><td>Аудиопрограммист</td><td>Пишет код звуковых систем и инструментов для остальных троих.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>В этом гайде ты все четверо сразу. В маленьких командах так и работают. Через месяц ты поймёшь, какая часть тебе нравится больше.</p>
+
+  <h2>Словарь</h2>
+  <p>Профессия говорит по-английски, поэтому рядом с каждым словом стоит оригинал. По нему ищи уроки.</p>
+  <dl class="gloss">
+    <div><dt>Атака, тело, хвост <span>transient, body, tail</span></dt><dd>Три части почти любого звука: резкое начало, основная масса, затухание.</dd></div>
+    <div><dt>Огибающая <span>envelope, ADSR</span></dt><dd>Как громкость звука меняется во времени. Рим-шот короткий, тарелка длинная.</dd></div>
+    <div><dt>Высота <span>pitch, Гц</span></dt><dd>Низкий или высокий звук. Вдвое больше герц значит на октаву выше.</dd></div>
+    <div><dt>Децибелы <span>dB</span></dt><dd>Единица громкости. 0 дБ это потолок, выше начинаются искажения (клиппинг). Минус 6 дБ звучит заметно тише.</dd></div>
+    <div><dt>Ваншот и луп <span>one-shot, loop</span></dt><dd>Звук, который играет один раз, и звук, который играет по кругу без стыка.</dd></div>
+    <div><dt>Вариации <span>variations, round-robin</span></dt><dd>Несколько версий одного звука, которые движок чередует.</dd></div>
+    <div><dt>Событие <span>event, trigger</span></dt><dd>Момент в игре, на который отвечает звук.</dd></div>
+    <div><dt>Шина <span>bus</span></dt><dd>Общий канал для группы звуков: все эффекты, вся музыка. У шины своя громкость и свои эффекты.</dd></div>
+    <div><dt>Реверб <span>reverb</span></dt><dd>Отражения звука от стен. Сообщает уху размер помещения.</dd></div>
+    <div><dt>Фильтр низких частот <span>low-pass filter</span></dt><dd>Срезает верх. Звук как за стеной или под водой.</dd></div>
+    <div><dt>Дакинг <span>ducking, sidechain</span></dt><dd>Один звук автоматически приглушает другой: музыка тише, пока идёт стрельба.</dd></div>
+    <div><dt>Затухание и панорама <span>attenuation, panning</span></dt><dd>Чем дальше источник, тем тише. Слева он или справа, слышно по ушам.</dd></div>
+    <div><dt>Фоли <span>foley</span></dt><dd>Запись бытовых звуков под картинку: шаги, шорохи, предметы.</dd></div>
+    <div><dt>Эмбиент <span>ambience: bed, spot</span></dt><dd>Звук места. Ровный фон (bed) плюс отдельные источники в конкретных точках (spot).</dd></div>
+    <div><dt>Адаптивная музыка <span>adaptive music</span></dt><dd>Музыка, которая меняется по ситуации: слоями (vertical) или сменой кусков (horizontal).</dd></div>
+    <div><dt>Стингер <span>stinger</span></dt><dd>Короткая музыкальная фраза на событие: победа, находка, смерть.</dd></div>
+    <div><dt>Мидлварь <span>middleware: FMOD, Wwise</span></dt><dd>Отдельные программы для звука в больших играх. Это следующий шаг после гайда.</dd></div>
+    <div><dt>Список ассетов <span>asset list</span></dt><dd>Таблица всех звуков, которые нужны игре. Главный документ саунд-дизайнера.</dd></div>
+  </dl>
+
+  <div class="next-links">
+    <a href="#tools">Дальше: инструменты</a>
+    <a class="ghost" href="#week-1">Сразу к неделе 1</a>
+  </div>
+</section>
+
+<!-- ============================== ИНСТРУМЕНТЫ ============================== -->
+<section class="view" data-view="tools" id="view-tools" hidden>
+  <header class="week-head">
+    <p class="eyebrow">Что понадобится и зачем</p>
+    <h1>Инструменты</h1>
+    <p class="lead">Ничего не ставь заранее. Каждая программа появляется в тот день, когда она нужна, и в плане написано, как её поставить. Всё из списка бесплатно на этот месяц.</p>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Инструмент</th><th>Зачем</th><th>Когда</th><th>Установка</th></tr></thead>
+      <tbody>
+        <tr><td>Наушники</td><td>Без них не слышно низ и не слышно, слева звук или справа. Подойдут любые, кроме динамика телефона.</td><td>Сегодня</td><td>Нет</td></tr>
+        <tr><td><a href="https://sfxr.me" target="_blank" rel="noopener">jsfxr</a></td><td>Генератор ретро-эффектов. Прыжок или монета за десять секунд.</td><td>День 1</td><td>Сайт</td></tr>
+        <tr><td><a href="https://godotengine.org/download" target="_blank" rel="noopener">Godot 4</a></td><td>Игровой движок. В нём звук привязывается к событиям, получает вариации, шины и эффекты.</td><td>День 2</td><td>Архив около 150 МБ, без установщика и аккаунта. Все скрипты гайда проверены в версиях 4.7 и 4.5</td></tr>
+        <tr><td>Диктофон в телефоне</td><td>Твой первый рекордер. Половина звуков в гайде записывается дома.</td><td>День 4</td><td>Уже есть</td></tr>
+        <tr><td><a href="https://audiomass.co" target="_blank" rel="noopener">AudioMass</a></td><td>Простой редактор в браузере: обрезать запись и выровнять громкость.</td><td>День 4</td><td>Сайт</td></tr>
+        <tr><td><a href="https://www.reaper.fm/download.php" target="_blank" rel="noopener">REAPER</a></td><td>Звуковая студия (DAW). Слои, обработка, экспорт пачкой, музыка. Самая распространённая программа в игровом звуке.</td><td>День 6</td><td>Установщик. 60 дней полной версии бесплатно, дальше лицензия примерно за 60 долларов</td></tr>
+        <tr><td><a href="https://www.beepbox.co" target="_blank" rel="noopener">BeepBox</a></td><td>Музыкальный редактор в браузере. Быстрый способ набросать луп.</td><td>Дни 9 и 14</td><td>Сайт</td></tr>
+        <tr><td>Запись экрана</td><td>Видео билда со звуком. В Windows уже есть: <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>. Для монтажа «до и после» удобнее <a href="https://obsproject.com" target="_blank" rel="noopener">OBS</a>.</td><td>День 5</td><td>Встроено или установщик</td></tr>
+        <tr><td><a href="https://itch.io" target="_blank" rel="noopener">itch.io</a></td><td>Площадка, куда выкладывают маленькие игры. Нужен аккаунт. Если не хочешь заводить, отправляй билд архивом.</td><td>День 20</td><td>Сайт</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Где брать чужие звуки</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Библиотека</th><th>Что там</th><th>Лицензия</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a></td><td>Огромная база любительских и профессиональных записей. Нужен аккаунт.</td><td>У каждого файла своя, смотри на странице звука</td></tr>
+        <tr><td><a href="https://kenney.nl/assets/category:Audio" target="_blank" rel="noopener">Kenney</a></td><td>Наборы игровых звуков и музыки.</td><td>CC0</td></tr>
+        <tr><td><a href="https://sonniss.com/gameaudiogdc" target="_blank" rel="noopener">Sonniss GDC Bundle</a></td><td>Десятки гигабайт профессиональных записей, которые раздают каждый год. Качай частями.</td><td>Бесплатно, в том числе для коммерческих игр</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b>Три лицензии, которые надо различать</b>
+    <ul>
+      <li><b>CC0</b>: делай что хочешь, автора указывать не нужно.</li>
+      <li><b>CC BY</b>: можно использовать, но автора надо указать в описании игры.</li>
+      <li><b>CC BY-NC</b>: только в некоммерческих проектах. Для портфолио годится, для продажи нет.</li>
+    </ul>
+    <p>Звуки, вырезанные из чужих игр и фильмов, в свои работы не бери. В портфолио это сразу видно.</p>
+  </div>
+
+  <h2>Порядок на диске</h2>
+  <p>Заведи одну папку на весь месяц. Через неделю файлов будет сотня, и без порядка ты в них утонешь.</p>
+  <pre class="tree"><code>game-audio/
+  01_raw/      записи как есть, ничего не переименовывай и не удаляй
+  02_work/     проекты REAPER
+  03_export/   готовые звуки, которые идут в игру
+  godot/       проекты Godot
+  builds/      собранные игры и видео</code></pre>
+  <p>Имена готовых файлов пиши латиницей, без пробелов, по одной схеме: <code>группа_объект_действие_номер</code>. Например <code>sfx_player_jump_01.wav</code>, <code>amb_forest_bed_loop.ogg</code>, <code>ui_button_click_01.wav</code>. Так файлы сами сортируются, а в движке сразу видно, что есть что.</p>
+
+  <h2>Береги уши</h2>
+  <p>Громкость в наушниках держи около половины. Каждые 45 минут делай перерыв на десять минут в тишине. Уставшее ухо перестаёт различать детали, и ты начинаешь всё делать громче. Слух не восстанавливается, а в этой профессии он твой главный инструмент.</p>
+
+  <h2>Если застрял</h2>
+  <div class="note">
+    <ul>
+      <li><b>В Godot не слышно звука.</b> Проверь по порядку: в поле Stream лежит файл, Volume dB не на минимуме, шина не выключена кнопкой M, имя узла в коде совпадает с именем в дереве буква в букву, включая заглавные.</li>
+      <li><b>Красная строка внизу Godot.</b> Это ошибка, в ней написано, что не так и в какой строке. <code>null instance</code> почти всегда означает опечатку в имени узла после знака <code>$</code>.</li>
+      <li><b>Звук щёлкает в начале или в конце.</b> Файл обрезан по живому. Сделай короткое нарастание и затухание (fade) в редакторе.</li>
+      <li><b>В пещере нет эха.</b> У проигрывателя с 2D на конце выключен Area Mask. Смотри день 13.</li>
+      <li><b>Луп щёлкает на стыке.</b> Смотри день 11, там приём бесшовной петли.</li>
+      <li><b>Сидишь над одной проблемой дольше пятнадцати минут.</b> Скопируй текст ошибки и спроси у того, кто дал тебе гайд, или у ИИ-ассистента. Спрашивать нормально, застревать на час не нужно.</li>
+    </ul>
+  </div>
+
+  <div class="next-links">
+    <a href="#week-1">Начать неделю 1</a>
+    <a class="ghost" href="#map">Назад к карте</a>
+  </div>
+</section>
+
+<!-- ============================== НЕДЕЛЯ 1 ============================== -->
+<section class="view" data-view="week-1" id="view-week-1" hidden>
+  <header class="week-head">
+    <p class="eyebrow">Неделя 1 · дни 1–5</p>
+    <h1>Первый звук в игре</h1>
+    <p class="lead">Ты соберёшь крошечный платформер и озвучишь в нём всё, что делает персонаж. Половину звуков запишешь сам на телефон.</p>
+    <div class="build"><b>Билд недели: «Прыгун»</b><p>Персонаж бегает, прыгает, приземляется и собирает монеты. Шаги не повторяются, монеты в серии играют гамму.</p></div>
+    <p class="total" data-total></p>
+  </header>
+
+  <article class="day" data-day="1">
+    <header class="day-head">
+      <span class="day-num">01</span>
+      <div><h3>Уши и синтез</h3><p class="meta"><span class="chip">Браузер</span><span class="chip">45 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Сегодня ничего не ставим. Ты разберёшься, из чего состоит звук, и сделаешь первые пять эффектов.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d01s1"><div><p>Пройди четыре лаборатории во вкладке <a href="#map">«Карта»</a> и сделай задания под каждой.</p></div></li>
+      <li><input type="checkbox" id="d01s2"><div><p>Создай на диске папку <code>game-audio</code> с подпапками, как описано во вкладке <a href="#tools">«Инструменты»</a>.</p></div></li>
+      <li><input type="checkbox" id="d01s3"><div><p>Открой <a href="https://sfxr.me" target="_blank" rel="noopener">sfxr.me</a>. Слева кнопки-генераторы: Pickup/Coin, Laser/Shoot, Explosion, Jump и другие. Каждое нажатие создаёт новый случайный звук этого типа. Жми Jump, пока не услышишь прыжок, который нравится.</p></div></li>
+      <li><input type="checkbox" id="d01s4"><div><p>Подвигай ползунки и послушай, что меняется. Attack, Sustain и Decay это огибающая: как быстро звук появляется и как долго затухает. Start frequency это высота. Slide это скольжение высоты, как в лаборатории «Прыгун». Кнопка Mutate чуть меняет текущий звук: так делают вариации.</p></div></li>
+      <li><input type="checkbox" id="d01s5"><div><p>Сохрани в <code>03_export</code> пять файлов WAV и сразу назови их правильно:</p>
+        <ul>
+          <li><code>sfx_player_jump_01.wav</code> (генератор Jump)</li>
+          <li><code>sfx_player_land_01.wav</code> (Hit/Hurt, сделай покороче и пониже)</li>
+          <li><code>sfx_player_step_01.wav</code> (Hit/Hurt или Blip, совсем короткий и тихий)</li>
+          <li><code>sfx_coin_pickup_01.wav</code> (Pickup/Coin)</li>
+          <li><code>sfx_player_hurt_01.wav</code> (Hit/Hurt)</li>
+        </ul></div></li>
+      <li><input type="checkbox" id="d01s6"><div><p>Включи любимую игру на десять минут и играй с одной целью: слушать. Запиши в заметки двадцать звуков, которые услышал, и рядом с каждым напиши, какое событие его вызвало. Это твой первый список ассетов.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> пять звуковых файлов и список из двадцати звуков чужой игры.</p>
+  </article>
+
+  <article class="day" data-day="2">
+    <header class="day-head">
+      <span class="day-num">02</span>
+      <div><h3>Немая игра</h3><p class="meta"><span class="chip">Godot</span><span class="chip">60–90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Звуку нужна игра, к которой его можно привязать. Сегодня ты соберёшь её сам, чтобы понимать, где что лежит. Графика нас не волнует: персонажем будет значок Godot.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d02s1"><div><p>Скачай Godot 4 с <a href="https://godotengine.org/download" target="_blank" rel="noopener">godotengine.org</a>. Нужна обычная версия, не .NET. Распакуй архив в <code>game-audio</code> и запусти файл. Установки нет.</p></div></li>
+      <li><input type="checkbox" id="d02s2"><div><p>Если интерфейс на русском, переключи на английский: в окне проектов справа вверху Settings → Language → English. Все уроки в интернете на английском, и названия кнопок в этом гайде тоже.</p></div></li>
+      <li><input type="checkbox" id="d02s3"><div><p>Нажми Create. Project Name: <code>prygun</code>. Project Path: папка <code>game-audio/godot/prygun</code>. Renderer: Compatibility (он легче для слабых компьютеров и нужен для веб-билда). Нажми Create.</p></div></li>
+      <li><input type="checkbox" id="d02s4"><div><p>Слева вверху панель Scene. Нажми в ней «2D Scene». Появится узел Node2D. Переименуй его в <code>Main</code> клавишей <kbd>F2</kbd>. Сохрани сцену: <kbd>Ctrl</kbd>+<kbd>S</kbd>, имя <code>main.tscn</code>.</p></div></li>
+      <li><input type="checkbox" id="d02s5"><div><p>Делаем игрока. Выдели Main, нажми <kbd>Ctrl</kbd>+<kbd>A</kbd> (добавить дочерний узел), найди <code>CharacterBody2D</code>, нажми Create. Переименуй в <code>Player</code>. Если вместо окна поиска начало редактироваться имя узла, нажми <kbd>Esc</kbd> и повтори <kbd>Ctrl</kbd>+<kbd>A</kbd>: так бывает, когда кликаешь по уже выделенному узлу. Справа в инспекторе раскрой Transform и поставь Position: x 300, y 300.</p></div></li>
+      <li><input type="checkbox" id="d02s6"><div><p>Выдели Player, <kbd>Ctrl</kbd>+<kbd>A</kbd>, добавь <code>Sprite2D</code>. Слева внизу в панели FileSystem лежит <code>icon.svg</code>. Перетащи его в поле Texture в инспекторе.</p></div></li>
+      <li><input type="checkbox" id="d02s7"><div><p>Снова выдели Player, <kbd>Ctrl</kbd>+<kbd>A</kbd>, добавь <code>CollisionShape2D</code>. В инспекторе нажми на поле Shape (там написано &lt;empty&gt;): откроется список, в нём под словом New выбери RectangleShape2D. В старых версиях Godot этот пункт называется New RectangleShape2D, это одно и то же. В поле появится слово Rectangle. Кликни по нему, раскроется Size: поставь x 128, y 128. Это физическое тело игрока, без него он провалится сквозь пол.</p></div></li>
+      <li><input type="checkbox" id="d02s8"><div><p>Делаем пол. Выдели Main, <kbd>Ctrl</kbd>+<kbd>A</kbd>, добавь <code>StaticBody2D</code>, назови <code>Floor</code>, Position: x 576, y 600. Внутрь Floor добавь <code>CollisionShape2D</code> с такой же формой RectangleShape2D, Size: x 2000, y 40.</p></div></li>
+      <li><input type="checkbox" id="d02s9"><div><p>Чтобы пол было видно, выдели Floor и добавь в него <code>ColorRect</code>. В инспекторе раскрой Layout → Transform и поставь Size: x 2000, y 40 и Position: x −1000, y −20. Цвет выбери любой.</p></div></li>
+      <li><input type="checkbox" id="d02s10"><div><p>Добавляем движение. Кликни правой кнопкой по Player → Attach Script. В строке Template должна стоять галочка, а рядом шаблон «CharacterBody2D: Basic Movement». Если галочки нет и написано Empty, поставь её, шаблон выберется сам. Нажми Create. Откроется готовый код: бег и прыжок в нём уже написаны. Если код у тебя отличается, замени его целиком на этот:</p>
+<pre><code>extends CharacterBody2D
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+
+func _physics_process(delta: float) -&gt; void:
+	# Гравитация
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Прыжок
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Движение влево и вправо
+	var direction := Input.get_axis("ui_left", "ui_right")
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+
+	move_and_slide()</code></pre></div></li>
+      <li><input type="checkbox" id="d02s11"><div><p>Нажми <kbd>F5</kbd>. Godot спросит про главную сцену, ответь Select Current. Игра откроется в отдельном окошке с полоской кнопок сверху. Кликни один раз внутри него, чтобы клавиши пошли в игру. Стрелки влево и вправо: бег. Пробел: прыжок. Остановить игру: <kbd>F8</kbd> или квадратик справа вверху в редакторе. Если убежал за край и упал, останови и запусти снова.</p></div></li>
+    </ol>
+    <p class="ear"><b>Послушай.</b> Поиграй минуту в полной тишине и запомни ощущение. Завтра сравнишь.</p>
+    <p class="result"><b>В руках к концу дня:</b> работающая игра без единого звука.</p>
+  </article>
+
+  <article class="day" data-day="3">
+    <header class="day-head">
+      <span class="day-num">03</span>
+      <div><h3>Первый звук в движке</h3><p class="meta"><span class="chip">Godot</span><span class="chip">60 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Главный день недели. Ты привяжешь звуки к трём событиям: прыжок, приземление, шаг.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d03s1"><div><p>В панели FileSystem кликни правой кнопкой по <code>res://</code> → Create New → Folder, назови <code>audio</code>. Перетащи в неё пять файлов из <code>03_export</code> прямо из проводника.</p></div></li>
+      <li><input type="checkbox" id="d03s2"><div><p>Выдели Player, <kbd>Ctrl</kbd>+<kbd>A</kbd>, добавь <code>AudioStreamPlayer</code>. Назови <code>JumpSound</code>. Перетащи файл прыжка в поле Stream в инспекторе. Узел AudioStreamPlayer это проигрыватель: в нём лежит звук, и ему можно сказать «играй».</p></div></li>
+      <li><input type="checkbox" id="d03s3"><div><p>Открой скрипт игрока (значок свитка рядом с Player). Найди строку с прыжком и добавь под ней одну строку с тем же отступом:</p>
+<pre><code>	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+<mark>		$JumpSound.play()</mark></code></pre>
+        <p>Знак <code>$</code> означает «найди мой дочерний узел с таким именем». Отступы в Godot делаются клавишей <kbd>Tab</kbd>, пробелами нельзя.</p></div></li>
+      <li><input type="checkbox" id="d03s4"><div><p><kbd>F5</kbd>. Прыгни. Это твой первый звук, который сыграла игра, а не ты.</p></div></li>
+      <li><input type="checkbox" id="d03s5"><div><p>Добавь в Player ещё два узла AudioStreamPlayer: <code>LandSound</code> и <code>StepSound</code>. Положи в них файлы приземления и шага.</p></div></li>
+      <li><input type="checkbox" id="d03s6"><div><p>Замени скрипт игрока целиком. Новые строки выделены:</p>
+<pre><code>extends CharacterBody2D
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+
+<mark>var was_on_floor := true
+var step_timer := 0.0</mark>
+
+func _physics_process(delta: float) -&gt; void:
+	# Гравитация
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Прыжок
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+		$JumpSound.play()
+
+	# Движение влево и вправо
+	var direction := Input.get_axis("ui_left", "ui_right")
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+
+	move_and_slide()
+
+<mark>	# Приземление: кадр назад были в воздухе, а сейчас на полу
+	if is_on_floor() and not was_on_floor:
+		$LandSound.play()
+	was_on_floor = is_on_floor()
+
+	# Шаги: пока бежим по полу, звук играет каждые 0.3 секунды
+	if is_on_floor() and direction != 0:
+		step_timer -= delta
+		if step_timer &lt;= 0.0:
+			$StepSound.play()
+			step_timer = 0.3
+	else:
+		step_timer = 0.0</mark></code></pre>
+        <p>Обрати внимание: в игре нет события «приземлился». Его пришлось вычислить самому. Половина работы с игровым звуком состоит в том, чтобы найти нужный момент в логике игры.</p></div></li>
+      <li><input type="checkbox" id="d03s7"><div><p>Выставь громкости. У каждого проигрывателя в инспекторе есть Volume dB. Начни так: прыжок 0, приземление −4, шаги −10. Правило: чем чаще звучит звук, тем тише он должен быть.</p></div></li>
+      <li><input type="checkbox" id="d03s8"><div><p>Эксперимент. У JumpSound поменяй Pitch Scale на 0.7, запусти, потом на 1.4. Персонаж стал тяжелее и легче, хотя картинка не менялась. Верни значение, которое нравится.</p></div></li>
+    </ol>
+    <p class="ear"><b>Послушай.</b> Пробеги через весь экран. Шаги стучат как швейная машинка. Запомни это, завтра вылечим.</p>
+    <p class="result"><b>В руках к концу дня:</b> игра, в которой звучат три действия.</p>
+  </article>
+
+  <article class="day" data-day="4">
+    <header class="day-head">
+      <span class="day-num">04</span>
+      <div><h3>Свои записи и вариации</h3><p class="meta"><span class="chip">Телефон</span><span class="chip">Браузер</span><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Сегодня ты заменишь синтезированные шаги настоящими, записанными дома, и уберёшь пулемётный эффект.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d04s1"><div><p>Найди тихое место: окна закрыты, холодильник и компьютер не гудят рядом. Открой диктофон в телефоне. Если в настройках есть качество записи, выбери максимальное.</p></div></li>
+      <li><input type="checkbox" id="d04s2"><div><p>Запиши по десять шагов на месте на трёх поверхностях: твёрдый пол, ковёр, что-нибудь хрустящее (пакет, крупа в миске, сухие листья). Телефон держи в 20–30 сантиметрах от ног. Между шагами делай паузу в секунду, чтобы потом было легко резать.</p></div></li>
+      <li><input type="checkbox" id="d04s3"><div><p>Запиши ещё два звука. Для прыжка: резкий взмах курткой или полотенцем рядом с телефоном. Для приземления: удар кулаком по дивану или подушке. Сделай по пять дублей.</p></div></li>
+      <li><input type="checkbox" id="d04s4"><div><p>Перекинь записи на компьютер в <code>01_raw</code>. Исходники не трогай, работай с копиями.</p></div></li>
+      <li><input type="checkbox" id="d04s5"><div><p>Открой <a href="https://audiomass.co" target="_blank" rel="noopener">audiomass.co</a> и перетащи туда запись шагов. Выдели мышкой один шаг: от самого начала удара до конца затухания. Обрежь всё остальное (Trim). Тишины перед ударом быть не должно: иначе в игре звук будет опаздывать.</p></div></li>
+      <li><input type="checkbox" id="d04s6"><div><p>В меню эффектов сделай Normalize (выравнивает громкость до максимума) и короткий Fade Out на последние миллисекунды, чтобы звук не обрывался щелчком. Экспортируй. Если есть выбор формата, бери WAV, если нет, на этой неделе сойдёт и MP3.</p></div></li>
+      <li><input type="checkbox" id="d04s7"><div><p>Повтори для пяти лучших шагов на одной поверхности: <code>sfx_step_floor_01</code> … <code>05</code>. Так же вырежи лучший взмах и лучший удар. Всё сложи в <code>03_export</code> и перетащи в папку <code>audio</code> в Godot.</p></div></li>
+      <li><input type="checkbox" id="d04s8"><div><p>Вариации в движке. Выдели StepSound. В поле Stream нажми на стрелку и в списке под словом New выбери AudioStreamRandomizer. Кликни по нему, раскрой Streams, нажми Add Element пять раз и перетащи в каждый слот свой шаг.</p></div></li>
+      <li><input type="checkbox" id="d04s9"><div><p>Там же настрой разброс. Random Pitch Semitones: 1.5 (в старых версиях Godot поле называется Random Pitch, тогда поставь 1.1). Random Volume Offset dB: 2. Playback Mode: Random (Avoid Repeats), чтобы один и тот же шаг не выпадал два раза подряд.</p></div></li>
+      <li><input type="checkbox" id="d04s10"><div><p>Первые слои. Добавь в Player ещё один AudioStreamPlayer, назови <code>JumpWhoosh</code>, положи в него взмах. В скрипте под строкой <code>$JumpSound.play()</code> добавь <code>$JumpWhoosh.play()</code>. Теперь прыжок состоит из двух слоёв: синтезированного и записанного. Так же добавь удар по дивану вторым слоем к приземлению.</p></div></li>
+      <li><input type="checkbox" id="d04s11"><div><p><kbd>F5</kbd>. Пробеги и попрыгай. Подстрой громкости слоёв.</p></div></li>
+    </ol>
+    <p class="ear"><b>Послушай.</b> Закрой глаза и пробеги по экрану. Можешь сказать, по какой поверхности идёт персонаж?</p>
+    <p class="result"><b>В руках к концу дня:</b> шаги из собственных записей, которые не повторяются, и прыжок из двух слоёв.</p>
+  </article>
+
+  <article class="day" data-day="5">
+    <header class="day-head">
+      <span class="day-num">05</span>
+      <div><h3>Монеты, серия и первый билд</h3><p class="meta"><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Звук может не только сопровождать действие, но и награждать за него. Сегодня монеты в серии сыграют гамму, а ты соберёшь игру в файл, который можно отправить.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d05s1"><div><p>Выдели Main и добавь <code>Area2D</code>, назови <code>Coin</code>, Position: x 600, y 400. Area2D это зона, которая замечает, что в неё кто-то вошёл.</p></div></li>
+      <li><input type="checkbox" id="d05s2"><div><p>В Coin добавь <code>Sprite2D</code> с <code>icon.svg</code>. В инспекторе: Transform → Scale 0.4 и 0.4, Visibility → Modulate жёлтый. Затем добавь в Coin <code>CollisionShape2D</code> с формой CircleShape2D, Radius 30.</p></div></li>
+      <li><input type="checkbox" id="d05s3"><div><p>Правой кнопкой по Coin → Attach Script. В поле Template сними галочку, нажми Create и вставь:</p>
+<pre><code>extends Area2D
+
+func _ready() -&gt; void:
+	body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -&gt; void:
+	if body.has_method("collect_coin"):
+		body.collect_coin()
+		queue_free()</code></pre>
+        <p>Монета сама не звучит. Она сообщает игроку «меня подобрали» и исчезает. Если бы проигрыватель лежал внутри монеты, звук оборвался бы вместе с ней. Это классическая ловушка: исчезающий объект уносит свой звук с собой.</p></div></li>
+      <li><input type="checkbox" id="d05s4"><div><p>В Player добавь AudioStreamPlayer, назови <code>CoinSound</code>, положи в него звук монеты. В инспекторе поставь Max Polyphony: 4, чтобы звуки соседних монет не обрывали друг друга.</p></div></li>
+      <li><input type="checkbox" id="d05s5"><div><p>В скрипте игрока добавь под строкой <code>var step_timer := 0.0</code>:</p>
+<pre><code># Ступени мажорной гаммы в полутонах
+const SCALE := [0, 2, 4, 5, 7, 9, 11, 12]
+var combo := 0
+var combo_timer := 0.0
+
+func collect_coin() -&gt; void:
+	var semitones: int = SCALE[min(combo, SCALE.size() - 1)]
+	$CoinSound.pitch_scale = pow(2.0, semitones / 12.0)
+	$CoinSound.play()
+	combo += 1
+	combo_timer = 2.0</code></pre>
+        <p>А в самый конец функции <code>_physics_process</code> добавь с одним отступом:</p>
+<pre><code>	# Серия сбрасывается, если две секунды не было монет
+	if combo_timer &gt; 0.0:
+		combo_timer -= delta
+		if combo_timer &lt;= 0.0:
+			combo = 0</code></pre>
+        <p>Формула <code>pow(2.0, полутоны / 12.0)</code> переводит музыкальные полутона в множитель высоты. Её используют во всех движках.</p></div></li>
+      <li><input type="checkbox" id="d05s6"><div><p>Выдели Coin и нажми <kbd>Ctrl</kbd>+<kbd>D</kbd> семь раз. Каждой копии поставь свой Position x: 700, 800, 900 и так далее, y оставь 400. <kbd>F5</kbd>: пробеги и пропрыгай по всем монетам. Гамма играет? Поменяй числа в <code>SCALE</code> на минорную гамму или на свою мелодию.</p></div></li>
+      <li><input type="checkbox" id="d05s7"><div><p>Собираем билд. Меню Editor → Manage Export Templates → Download and Install. Это большая загрузка, но делается один раз.</p></div></li>
+      <li><input type="checkbox" id="d05s8"><div><p>Меню Project → Export → Add… и выбери свою систему (Windows Desktop, macOS или Linux). Нажми Export Project, сними галочку Export With Debug, сохрани в <code>game-audio/builds/prygun_v1</code>. Предупреждения про иконку можно пропустить. Упакуй получившуюся папку в zip.</p></div></li>
+      <li><input type="checkbox" id="d05s9"><div><p>Запиши тридцать секунд игры со звуком. В Windows: <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> начинает и останавливает запись, видео появится в папке «Видео/Клипы».</p></div></li>
+      <li><input type="checkbox" id="d05s10"><div><p>Отправь архив и видео тому, кто дал тебе этот гайд. Задай два вопроса: какой звук понравился больше всех и какой раздражает.</p></div></li>
+      <li><input type="checkbox" id="d05s11"><div><p>Итог недели, письменно в три строки. Что было труднее: сделать звук или вставить его в игру? Какой звук ты бы переделал? Что тебе понравилось делать больше всего?</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу недели:</b> билд №1, видео и первый отзыв слушателя.</p>
+  </article>
+
+  <div class="bonus">
+    <b>Задание на выходные, по желанию</b>
+    <p><b>Три персонажа.</b> Не меняя игру и код, сделай три набора звуков: робот, слизень и рыцарь в латах. Меняй только файлы, высоту и громкость. Запиши три видео и посмотри подряд.</p>
+  </div>
+
+  <div class="next-links">
+    <a href="#week-2">Неделя 2</a>
+    <a class="ghost" href="#tools">Инструменты</a>
+  </div>
+</section>
+
+<!-- ============================== НЕДЕЛЯ 2 ============================== -->
+<section class="view" data-view="week-2" id="view-week-2" hidden>
+  <header class="week-head">
+    <p class="eyebrow">Неделя 2 · дни 6–10</p>
+    <h1>Оружие, удары и микс</h1>
+    <p class="lead">Ты поставишь настоящую звуковую студию, соберёшь выстрел из слоёв и научишься сводить: решать, что громче, что тише и что кому уступает.</p>
+    <div class="build"><b>Билд недели: «Тир»</b><p>Стрельба по мишеням из разных материалов, перезарядка, взрывающаяся бочка, музыка, которая уступает выстрелам, и меню паузы со звуками интерфейса.</p></div>
+    <p class="total" data-total></p>
+  </header>
+
+  <article class="day" data-day="6">
+    <header class="day-head">
+      <span class="day-num">06</span>
+      <div><h3>REAPER и выстрел из слоёв</h3><p class="meta"><span class="chip">Телефон</span><span class="chip">REAPER</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">В движке складывать слои неудобно. Для этого есть DAW, звуковая студия в компьютере. Сегодня ты повторишь лабораторию «Выстрел из трёх слоёв», только на своих записях.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d06s1"><div><p>Скачай и установи <a href="https://www.reaper.fm/download.php" target="_blank" rel="noopener">REAPER</a>. При запуске он показывает окно с отсчётом: подожди и нажми Still Evaluating. Шестьдесят дней программа работает полностью.</p></div></li>
+      <li><input type="checkbox" id="d06s2"><div><p>Запиши сырьё на телефон, по четыре-пять дублей:</p>
+        <ul>
+          <li><b>Щелчки:</b> степлер, выключатель, удар линейкой по столу, щелчок пальцами у самого микрофона.</li>
+          <li><b>Удары:</b> кулак по дивану, толстая книга плашмя на пол, удар ладонью по картонной коробке.</li>
+          <li><b>Хвосты:</b> резкий выдох «пш-ш-ш», хлопок в ладоши в ванной или на лестнице (там есть эхо).</li>
+        </ul></div></li>
+      <li><input type="checkbox" id="d06s3"><div><p>Перекинь записи в <code>01_raw</code> и перетащи три лучшие (щелчок, удар, хвост) в окно REAPER. Каждая ляжет на свою дорожку. Двойным кликом по имени дорожки назови их <code>CLICK</code>, <code>BODY</code>, <code>TAIL</code>. Сохрани проект в <code>02_work</code>.</p></div></li>
+      <li><input type="checkbox" id="d06s4"><div><p>Основные движения. Пробел: играть и стоп. Колесо мыши: масштаб. Клавиша <kbd>S</kbd> режет запись в месте курсора, <kbd>Delete</kbd> удаляет выделенный кусок. Кусок записи на дорожке называется айтем (item), его можно таскать мышкой.</p></div></li>
+      <li><input type="checkbox" id="d06s5"><div><p>Вырежи из каждой записи один лучший звук и поставь все три так, чтобы они начинались в одной точке. Потяни верхний правый угол айтема влево: получится плавное затухание. Сделай его у всех трёх.</p></div></li>
+      <li><input type="checkbox" id="d06s6"><div><p>Опусти удар по высоте. Выдели айтем на BODY, нажми <kbd>F2</kbd>, в поле Pitch adjust поставь −7. Послушай. Попробуй −12. Чем ниже, тем крупнее калибр.</p></div></li>
+      <li><input type="checkbox" id="d06s7"><div><p>Добавь эхо на хвост. На дорожке TAIL нажми кнопку FX, в поиске набери ReaVerbate, добавь. Подвигай Room size и Wet.</p></div></li>
+      <li><input type="checkbox" id="d06s8"><div><p>Своди фейдерами громкости на дорожках. Ориентир: щелчок громкий и очень короткий, удар самый весомый, хвост заметно тише. Смотри на индикатор мастер-дорожки: если он краснеет, сделай всё тише.</p></div></li>
+      <li><input type="checkbox" id="d06s9"><div><p>Сделай три вариации. Выдели все три айтема, скопируй и вставь правее с промежутком в пару секунд, дважды. В каждой копии что-нибудь поменяй: другой дубль щелчка, высота удара на полутон выше или ниже, слои сдвинуты на несколько миллисекунд.</p></div></li>
+      <li><input type="checkbox" id="d06s10"><div><p>Экспорт пачкой. Выдели мышкой по линейке времени участок вокруг первой вариации и нажми <kbd>Shift</kbd>+<kbd>R</kbd>: появится регион. Назови его <code>sfx_weapon_shot_01</code>. Сделай регионы для второй и третьей.</p></div></li>
+      <li><input type="checkbox" id="d06s11"><div><p>Меню File → Render. Source: Master mix. Bounds: Project regions. Directory: твоя <code>03_export</code>. File name: <code>$region</code>. Format: WAV, 16 bit. Нажми Render. В папке появятся три файла с именами регионов. Этот приём сэкономит тебе часы: в больших проектах так рендерят сотни звуков за раз.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> три вариации выстрела, собранные из звуков твоей квартиры.</p>
+  </article>
+
+  <article class="day" data-day="7">
+    <header class="day-head">
+      <span class="day-num">07</span>
+      <div><h3>Стрельба в движке</h3><p class="meta"><span class="chip">Godot</span><span class="chip">REAPER</span><span class="chip">60–90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Оружие это маленькая система из нескольких звуков: выстрел, пустой щелчок, перезарядка. Сегодня ты соберёшь её целиком.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d07s1"><div><p>Создай новый проект <code>tir</code> так же, как на второй день. Корневой узел 2D Scene назови <code>Main</code>, сохрани сцену. Скопируй выстрелы в папку <code>audio</code> проекта.</p></div></li>
+      <li><input type="checkbox" id="d07s2"><div><p>Добавь в Main узел AudioStreamPlayer, назови <code>ShotSound</code>. В Stream создай AudioStreamRandomizer и положи в него три выстрела. Разброс высоты небольшой: 1 полутон.</p></div></li>
+      <li><input type="checkbox" id="d07s3"><div><p>Прикрепи к Main скрипт (без шаблона) и вставь:</p>
+<pre><code>extends Node2D
+
+var ammo := 12
+var cooldown := 0.0
+
+func _process(delta: float) -&gt; void:
+	cooldown -= delta
+	# Пока зажата левая кнопка мыши, стреляем очередью
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and cooldown &lt;= 0.0:
+		cooldown = 0.12
+		if ammo &gt; 0:
+			ammo -= 1
+			$ShotSound.play()
+		else:
+			$EmptySound.play()
+			cooldown = 0.3
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+	# Клавиша R: перезарядка
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		ammo = 12
+		$ReloadSound.play()</code></pre></div></li>
+      <li><input type="checkbox" id="d07s4"><div><p>Добавь в Main ещё два AudioStreamPlayer: <code>EmptySound</code> и <code>ReloadSound</code>. Пока положи в них любой звук, чтобы игра запускалась. <kbd>F5</kbd>: зажми левую кнопку мыши. Экран пустой, это нормально, мишени будут завтра.</p></div></li>
+      <li><input type="checkbox" id="d07s5"><div><p>Слышишь, что каждый новый выстрел обрывает хвост предыдущего? У ShotSound поставь Max Polyphony: 8. Теперь хвосты накладываются. Сравни оба варианта.</p></div></li>
+      <li><input type="checkbox" id="d07s6"><div><p>Сделай недостающие звуки в REAPER. Пустой щелчок: один сухой клик, короткий и тихий. Перезарядка: три щелчка подряд с разным характером (вынул магазин, вставил, передёрнул затвор), всё вместе не длиннее секунды. Сырьё: шариковая ручка, дверной замок, степлер, ножницы.</p></div></li>
+      <li><input type="checkbox" id="d07s7"><div><p>Подставь новые звуки в EmptySound и ReloadSound. Расстреляй магазин, послушай пустой щелчок, нажми <kbd>R</kbd>. Перезарядка должна звучать как награда: после неё хочется стрелять дальше.</p></div></li>
+    </ol>
+    <p class="ear"><b>Послушай.</b> В настоящих шутерах хвост выстрела играет один раз, когда очередь закончилась, а во время очереди звучат только короткие удары. Включи любой шутер и проверь.</p>
+    <p class="result"><b>В руках к концу дня:</b> оружие с автоматическим огнём, магазином и перезарядкой.</p>
+  </article>
+
+  <article class="day" data-day="8">
+    <header class="day-head">
+      <span class="day-num">08</span>
+      <div><h3>Попадания и пространство</h3><p class="meta"><span class="chip">Телефон</span><span class="chip">REAPER</span><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Звук попадания сообщает игроку, во что он попал. А по тому, из какого уха пришёл звук, понятно, где это случилось.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d08s1"><div><p>Запиши удары по трём материалам, по пять дублей. Дерево: костяшками по двери или разделочной доске. Металл: ложкой по кастрюле. Стекло: ложкой по стакану, только не разбей. В REAPER нарежь по три вариации каждого и отрендери регионами, как на шестой день: <code>sfx_impact_wood_01</code> и так далее.</p></div></li>
+      <li><input type="checkbox" id="d08s2"><div><p>В Godot добавь в Main узел Area2D, назови <code>Wood</code>, Position: x 300, y 300. Внутрь: Sprite2D с <code>icon.svg</code> и CollisionShape2D с RectangleShape2D размером 128 на 128.</p></div></li>
+      <li><input type="checkbox" id="d08s3"><div><p>Добавь в Wood узел <code>AudioStreamPlayer2D</code> (именно с 2D на конце), назови <code>HitSound</code>. В Stream положи AudioStreamRandomizer с тремя ударами по дереву. Этот проигрыватель знает, где он находится на экране.</p></div></li>
+      <li><input type="checkbox" id="d08s4"><div><p>Прикрепи к Wood скрипт без шаблона, сохрани как <code>target.gd</code>:</p>
+<pre><code>extends Area2D
+
+func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -&gt; void:
+	var is_click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if is_click and get_parent().ammo &gt; 0:
+		$HitSound.play()
+		modulate = Color.RED
+		await get_tree().create_timer(0.25).timeout
+		modulate = Color.WHITE
+		# Мишень перепрыгивает в случайное место
+		position = Vector2(randf_range(100, 1050), randf_range(100, 550))</code></pre></div></li>
+      <li><input type="checkbox" id="d08s5"><div><p><kbd>F5</kbd>, стреляй по мишени. Она мигает и перепрыгивает. В наушниках слышно: мишень слева звучит в левом ухе.</p></div></li>
+      <li><input type="checkbox" id="d08s6"><div><p>Выдели Wood, нажми <kbd>Ctrl</kbd>+<kbd>D</kbd> два раза. Копии назови <code>Metal</code> и <code>Glass</code>, раздвинь по экрану. У каждой в HitSound создай свой новый AudioStreamRandomizer с ударами по металлу и стеклу, а спрайт покрась через Modulate, чтобы различать.</p></div></li>
+      <li><input type="checkbox" id="d08s7"><div><p>Сделай в REAPER большой взрыв. Это тот же выстрел, только всё крупнее: удар ниже на октаву, хвост в два-три раза длиннее, плюс слой обломков (потряси коробку с мелочью или высыпь крупу в миску). Отрендери как <code>sfx_explosion_big_01</code>.</p></div></li>
+      <li><input type="checkbox" id="d08s8"><div><p>Продублируй Metal ещё раз, назови <code>Barrel</code>. Добавь в неё второй AudioStreamPlayer2D с именем <code>ExplosionSound</code> и положи туда взрыв. Отсоедини старый скрипт (правой кнопкой → Detach Script), прикрепи новый <code>barrel.gd</code>:</p>
+<pre><code>extends Area2D
+
+var hp := 3
+
+func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -&gt; void:
+	var is_click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if not is_click or get_parent().ammo &lt;= 0:
+		return
+	hp -= 1
+	if hp &gt; 0:
+		$HitSound.play()
+		return
+	# Третье попадание: взрыв, бочка пропадает на две секунды
+	$ExplosionSound.play()
+	hp = 3
+	hide()
+	input_pickable = false
+	await get_tree().create_timer(2.0).timeout
+	position = Vector2(randf_range(100, 1050), randf_range(100, 550))
+	show()
+	input_pickable = true</code></pre></div></li>
+      <li><input type="checkbox" id="d08s9"><div><p>Послушай пространство. У HitSound любой мишени есть свойства Max Distance и Panning Strength. Поставь Panning Strength 2 и сравни с 1. Слишком сильная панорама утомляет, слишком слабая ничего не сообщает.</p></div></li>
+    </ol>
+    <p class="ear"><b>Послушай.</b> Закрой глаза и стреляй по памяти. Можешь по звуку сказать, попал ты или нет, во что и с какой стороны?</p>
+    <p class="result"><b>В руках к концу дня:</b> тир с тремя материалами и взрывающейся бочкой.</p>
+  </article>
+
+  <article class="day" data-day="9">
+    <header class="day-head">
+      <span class="day-num">09</span>
+      <div><h3>Шины и микс</h3><p class="meta"><span class="chip">Godot</span><span class="chip">Браузер</span><span class="chip">60–90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Звуков стало много, и они мешают друг другу. Микс это решение, кто главный. Делается он на шинах: общих каналах для групп звуков.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d09s1"><div><p>Нужна музыка. Открой <a href="https://www.beepbox.co" target="_blank" rel="noopener">BeepBox</a>, набросай за десять минут луп на четыре такта (начни с барабанов в нижнем канале), затем File → Export Song → WAV. Назови <code>mus_tir_loop.wav</code> и положи в проект.</p></div></li>
+      <li><input type="checkbox" id="d09s2"><div><p>Включи зацикливание. Выдели файл музыки в FileSystem, слева вверху открой вкладку Import (рядом с вкладкой Scene). Для WAV поставь Loop Mode: Forward, для MP3 и OGG поставь галочку Loop. Нажми Reimport.</p></div></li>
+      <li><input type="checkbox" id="d09s3"><div><p>Добавь в Main AudioStreamPlayer с именем <code>MusicPlayer</code>, положи в него музыку и поставь галочку Autoplay.</p></div></li>
+      <li><input type="checkbox" id="d09s4"><div><p>Внизу окна Godot открой вкладку Audio. Там одна шина Master. Кнопкой Add Bus добавь три: <code>SFX</code>, <code>Music</code>, <code>UI</code> (двойной клик по имени, чтобы переименовать).</p></div></li>
+      <li><input type="checkbox" id="d09s5"><div><p>Разведи звуки по шинам. У каждого проигрывателя в инспекторе есть поле Bus. Выстрелы, попадания, взрыв, перезарядка: SFX. Музыка: Music.</p></div></li>
+      <li><input type="checkbox" id="d09s6"><div><p><kbd>F5</kbd> и смотри на индикаторы во вкладке Audio, пока стреляешь очередями. Если Master заходит в красное, это клиппинг: звук искажается. Опусти фейдер SFX до −6, Music до −12 и подстрой на слух. Музыка в тире должна быть фоном.</p></div></li>
+      <li><input type="checkbox" id="d09s7"><div><p>Страховка. На шине Master нажми Add Effect и выбери HardLimiter (в старых версиях Limiter). Он не даст звуку уйти выше потолка, что бы ни случилось в игре.</p></div></li>
+      <li><input type="checkbox" id="d09s8"><div><p>Общая комната. На шину SFX добавь эффект Reverb. Кликни по нему, в инспекторе поставь Room Size 0.3 и Wet 0.15. Все эффекты теперь звучат в одном помещении и «склеиваются». Включай и выключай эффект галочкой и сравнивай.</p></div></li>
+      <li><input type="checkbox" id="d09s9"><div><p>Дакинг. На шину Music добавь эффект Compressor. В инспекторе: Threshold −30, Ratio 8, Release Ms 300, Sidechain: SFX. Теперь музыка сама приглушается, пока звучат выстрелы, и возвращается, когда стихло. Постреляй с эффектом и без.</p></div></li>
+      <li><input type="checkbox" id="d09s10"><div><p>Напиши на бумаге порядок важности звуков в твоём тире, сверху самое важное. Потом проверь, совпадает ли с этим порядком громкость. Если взрыв бочки не самое громкое событие в игре, поправь.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> сведённая игра с четырьмя шинами, лимитером, общим ревербом и дакингом.</p>
+  </article>
+
+  <article class="day" data-day="10">
+    <header class="day-head">
+      <span class="day-num">10</span>
+      <div><h3>Интерфейс, пауза и второй билд</h3><p class="meta"><span class="chip">Браузер</span><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Звуки интерфейса игрок слышит чаще всех остальных. Они должны быть короткими, тихими и из одной семьи. А на паузе ты применишь фильтр из четвёртой лаборатории.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d10s1"><div><p>Сделай три звука в jsfxr (генератор Blip/Select) или в REAPER из своих щелчков: <code>ui_hover_01</code> (наведение, еле слышный тик), <code>ui_click_01</code> (нажатие, чуть весомее), <code>ui_pause_01</code> (открытие паузы). Каждый не длиннее 0,15 секунды. Настрой их по высоте так, чтобы вместе они звучали как один инструмент. Ты же настраиваешь томы друг к другу, тут то же самое.</p></div></li>
+      <li><input type="checkbox" id="d10s2"><div><p>Меню паузы. Добавь в Main узел <code>CanvasLayer</code>, назови <code>PauseMenu</code>. В него добавь <code>VBoxContainer</code> с именем <code>Box</code>, в инспекторе Layout → Transform → Position: x 420, y 220.</p></div></li>
+      <li><input type="checkbox" id="d10s3"><div><p>В Box добавь по порядку: <code>Label</code> (в поле Text напиши «Пауза»), <code>HSlider</code> с именем <code>MusicSlider</code>, <code>HSlider</code> с именем <code>SfxSlider</code>, <code>Button</code> с именем <code>Resume</code> (Text: «Продолжить»). У обоих слайдеров в инспекторе: Max Value 1, Step 0.01, Value 0.8, а в Layout → Custom Minimum Size поставь x 300.</p></div></li>
+      <li><input type="checkbox" id="d10s4"><div><p>Прикрепи к MusicSlider скрипт <code>volume_slider.gd</code>:</p>
+<pre><code>extends HSlider
+
+@export var bus_name := "Music"
+
+func _ready() -&gt; void:
+	value_changed.connect(_on_changed)
+	_on_changed(value)
+
+func _on_changed(v: float) -&gt; void:
+	var bus := AudioServer.get_bus_index(bus_name)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(v))</code></pre>
+        <p>Перетащи этот же файл скрипта на SfxSlider и в инспекторе поменяй у него Bus Name на <code>SFX</code>. Функция <code>linear_to_db</code> нужна потому, что ухо слышит громкость не линейно: половина ползунка должна звучать как половина громкости.</p></div></li>
+      <li><input type="checkbox" id="d10s5"><div><p>В PauseMenu добавь три AudioStreamPlayer: <code>Hover</code>, <code>Click</code>, <code>PauseSound</code>. Положи в них свои звуки и всем поставь Bus: UI.</p></div></li>
+      <li><input type="checkbox" id="d10s6"><div><p>Фильтр для паузы. Во вкладке Audio на шину Music добавь второй эффект: LowPassFilter, Cutoff Hz 600. Сними галочку рядом с ним, чтобы он был выключен. Порядок важен: Compressor первый, LowPassFilter второй.</p></div></li>
+      <li><input type="checkbox" id="d10s7"><div><p>Прикрепи к PauseMenu скрипт <code>pause_menu.gd</code>:</p>
+<pre><code>extends CanvasLayer
+
+func _ready() -&gt; void:
+	# Меню должно работать, даже когда игра стоит на паузе
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	hide()
+	$Box/Resume.pressed.connect(toggle)
+	$Box/Resume.mouse_entered.connect($Hover.play)
+	$Box/Resume.pressed.connect($Click.play)
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+	if event.is_action_pressed("ui_cancel"):  # клавиша Esc
+		toggle()
+
+func toggle() -&gt; void:
+	visible = not visible
+	get_tree().paused = visible
+	# Эффект номер 1 на шине Music: наш LowPassFilter (счёт идёт с нуля)
+	var music := AudioServer.get_bus_index("Music")
+	AudioServer.set_bus_effect_enabled(music, 1, visible)
+	$PauseSound.play()</code></pre></div></li>
+      <li><input type="checkbox" id="d10s8"><div><p>Выдели MusicPlayer, в инспекторе в самом низу раскрой Process и поставь Mode: Always. Иначе музыка на паузе замолчит совсем, а нам нужно, чтобы она ушла «за стену».</p></div></li>
+      <li><input type="checkbox" id="d10s9"><div><p><kbd>F5</kbd>. Нажми <kbd>Esc</kbd>: игра замерла, музыка приглушилась, ползунки меняют громкость шин, кнопка звучит при наведении и нажатии.</p></div></li>
+      <li><input type="checkbox" id="d10s10"><div><p>Проверка «до и после». Запиши двадцать секунд стрельбы с выключенным Master (кнопка M на шине) и двадцать секунд со звуком. Посмотри два видео подряд. Вот за это саунд-дизайнерам и платят.</p></div></li>
+      <li><input type="checkbox" id="d10s11"><div><p>Собери билд в <code>builds/tir_v1</code> так же, как на пятый день, запакуй и отправь вместе с видео. Вопросы те же: что понравилось и что раздражает. Запиши итог недели в три строки.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу недели:</b> билд №2 и видео «до и после».</p>
+  </article>
+
+  <div class="bonus">
+    <b>Задание на выходные, по желанию</b>
+    <p><b>Оружейная.</b> Сделай ещё два оружия для того же тира: дробовик и лазер из фантастики. Для лазера возьми за основу звук из jsfxr и добавь к нему в REAPER свои слои. Переключать оружие можно просто заменой файлов.</p>
+  </div>
+
+  <div class="next-links">
+    <a href="#week-3">Неделя 3</a>
+    <a class="ghost" href="#week-1">Неделя 1</a>
+  </div>
+</section>
+
+<!-- ============================== НЕДЕЛЯ 3 ============================== -->
+<section class="view" data-view="week-3" id="view-week-3" hidden>
+  <header class="week-head">
+    <p class="eyebrow">Неделя 3 · дни 11–15</p>
+    <h1>Мир и музыка</h1>
+    <p class="lead">До сих пор ты озвучивал действия. Теперь озвучишь место: игрок с закрытыми глазами должен понимать, где он находится. А в конце недели напишешь музыку, которая меняется по дороге.</p>
+    <div class="build"><b>Билд недели: «Прогулка»</b><p>Персонаж идёт через поляну, пещеру и лагерь у костра. Фон плавно меняется, в пещере у шагов появляется эхо, костёр слышен издалека, музыка набирает слои.</p></div>
+    <p class="total" data-total></p>
+  </header>
+
+  <article class="day" data-day="11">
+    <header class="day-head">
+      <span class="day-num">11</span>
+      <div><h3>Запись места и бесшовная петля</h3><p class="meta"><span class="chip">Телефон</span><span class="chip">REAPER</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Звук места состоит из трёх частей: ровный фон, который играет по кругу, отдельные случайные события поверх него и источники в конкретных точках. Сегодня ты запишешь материал для всех трёх.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d11s1"><div><p>Открой окно на три минуты и запиши на бумаге всё, что слышишь, в два столбика. Первый: то, что звучит постоянно (гул, ветер, шум дороги). Второй: события (машина, птица, голос, дверь). Первый столбик это фон, второй это детали.</p></div></li>
+      <li><input type="checkbox" id="d11s2"><div><p>Запиши по две минуты три фона. Поляна: двор или парк, подальше от дороги. Пещера: ванная или подъезд, хорошо, если капает кран. Лагерь: вечерняя улица из окна. Телефон положи и не трогай, сам не шевелись.</p></div></li>
+      <li><input type="checkbox" id="d11s3"><div><p>Запиши костёр. Настоящий не нужен: медленно сминай у микрофона целлофановый пакет или фольгу. Это старый приём фоли, и он звучит убедительнее настоящего огня. Нужна минута.</p></div></li>
+      <li><input type="checkbox" id="d11s4"><div><p>Запиши детали. Для поляны пять птиц: свисти сам или возьми из библиотеки. Для пещеры пять капель: капай из ложки в миску с водой.</p></div></li>
+      <li><input type="checkbox" id="d11s5"><div><p>Делаем бесшовную петлю в REAPER. Положи запись поляны на дорожку и вырежи из неё ровный кусок на 30–40 секунд без заметных событий. Если в петле проедет машина, игрок услышит её каждые полминуты и поймёт, что это петля.</p></div></li>
+      <li><input type="checkbox" id="d11s6"><div><p>Разрежь кусок посередине клавишей <kbd>S</kbd>. Перетащи вторую половину в начало, а первую поставь после неё так, чтобы они перекрывались на две-три секунды. В месте перекрытия REAPER сам сделает плавный переход. Смысл приёма: начало и конец петли теперь бывшая середина, они стыкуются идеально, а бывший стык спрятан в плавном переходе внутри.</p></div></li>
+      <li><input type="checkbox" id="d11s7"><div><p>Выдели по линейке времени ровно всю петлю, включи повтор (кнопка Repeat рядом с Play) и слушай стык с закрытыми глазами. Если его слышно, возьми кусок поровнее или удлини перекрытие.</p></div></li>
+      <li><input type="checkbox" id="d11s8"><div><p>Рендер: File → Render, Bounds: Time selection, Format: OGG Vorbis (длинным файлам этот формат подходит лучше, они занимают меньше места). Назови <code>amb_forest_bed_loop</code>. Повтори для <code>amb_cave_bed_loop</code>, <code>amb_camp_bed_loop</code> и <code>amb_fire_loop</code>.</p></div></li>
+      <li><input type="checkbox" id="d11s9"><div><p>Нарежь детали регионами в WAV: <code>amb_forest_bird_01</code> … <code>05</code> и <code>amb_cave_drip_01</code> … <code>05</code>.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> четыре бесшовные петли и десять деталей.</p>
+  </article>
+
+  <article class="day" data-day="12">
+    <header class="day-head">
+      <span class="day-num">12</span>
+      <div><h3>Мир в движке</h3><p class="meta"><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Берём «Прыгуна» с первой недели, растягиваем мир и расставляем в нём звуки места.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d12s1"><div><p>Скопируй папку <code>prygun</code> и назови копию <code>progulka</code>. В окне проектов Godot нажми Import и выбери файл <code>project.godot</code> из новой папки. Скопируй в <code>audio</code> вчерашние файлы.</p></div></li>
+      <li><input type="checkbox" id="d12s2"><div><p>Растяни мир. У Floor поставь Position x: 3000. У его CollisionShape2D поставь Size x: 6000. У ColorRect: Size x 6000 и Position x −3000. Теперь пол тянется от 0 до 6000.</p></div></li>
+      <li><input type="checkbox" id="d12s3"><div><p>Добавь в Player узел <code>Camera2D</code>, Position y: −150. Камера будет ехать за игроком. Заодно она становится «ушами»: всё, что левее центра экрана, слышно слева.</p></div></li>
+      <li><input type="checkbox" id="d12s4"><div><p>Во вкладке Audio добавь шины <code>SFX</code> и <code>Ambience</code>. Звуки игрока отправь на SFX.</p></div></li>
+      <li><input type="checkbox" id="d12s5"><div><p>Фоны. Добавь в Main простой узел <code>Node</code> с именем <code>Ambience</code>, а в него три AudioStreamPlayer: <code>ForestBed</code>, <code>CaveBed</code>, <code>CampBed</code>. Положи в них петли. Каждой петле во вкладке Import поставь галочку Loop и нажми Reimport. Каждому проигрывателю: Autoplay включён, Bus: Ambience. Запусти: все три фона играют одновременно. Это исправим завтра.</p></div></li>
+      <li><input type="checkbox" id="d12s6"><div><p>Детали. Добавь в Player узел AudioStreamPlayer2D с именем <code>Birds</code>. В Stream положи AudioStreamRandomizer с пятью птицами, Bus: Ambience, Volume dB: −8. Прикрепи скрипт <code>scatter.gd</code>:</p>
+<pre><code>extends AudioStreamPlayer2D
+
+@export var min_wait := 2.0
+@export var max_wait := 7.0
+
+var wait := 3.0
+
+func _process(delta: float) -&gt; void:
+	wait -= delta
+	if wait &lt;= 0.0:
+		wait = randf_range(min_wait, max_wait)
+		# Случайная точка вокруг игрока: то слева, то справа
+		position = Vector2(randf_range(-600.0, 600.0), randf_range(-300.0, 0.0))
+		play()</code></pre>
+        <p>Птицы теперь поют через случайные промежутки и каждый раз с новой стороны. Благодаря <code>@export</code> паузы можно менять прямо в инспекторе.</p></div></li>
+      <li><input type="checkbox" id="d12s7"><div><p>Продублируй Birds, назови <code>Drips</code>, замени в рандомайзере птиц на капли (создай новый AudioStreamRandomizer, иначе изменится и у птиц). Паузы поставь от 1 до 4 секунд.</p></div></li>
+      <li><input type="checkbox" id="d12s8"><div><p>Костёр. Добавь в Main узел AudioStreamPlayer2D с именем <code>Fire</code>, Position: x 5000, y 520. Положи петлю костра, Autoplay включён, Bus: Ambience, Max Distance: 900, Attenuation: 2. Добавь в него Sprite2D с иконкой, покрась оранжевым, чтобы видеть, где он.</p></div></li>
+      <li><input type="checkbox" id="d12s9"><div><p><kbd>F5</kbd>. Иди направо до костра. Он появляется издалека в правом ухе, нарастает, а когда ты прошёл мимо, уходит в левое. Поменяй Max Distance на 300 и на 2000, послушай разницу.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> длинный мир с фоном, птицами, каплями и костром в конкретной точке.</p>
+  </article>
+
+  <article class="day" data-day="13">
+    <header class="day-head">
+      <span class="day-num">13</span>
+      <div><h3>Зоны: переходы и эхо пещеры</h3><p class="meta"><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Сейчас все места звучат разом. Сегодня мир разделится на три зоны, и звук будет плавно перетекать из одной в другую.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d13s1"><div><p>Добавь в Main узел Area2D с именем <code>ForestZone</code>, Position: x 1000, y 300. В него CollisionShape2D с RectangleShape2D, Size: x 2000, y 1200.</p></div></li>
+      <li><input type="checkbox" id="d13s2"><div><p>Прикрепи к ForestZone скрипт <code>zone.gd</code>:</p>
+<pre><code>extends Area2D
+
+@export var bed: AudioStreamPlayer
+@export var details: AudioStreamPlayer2D
+@export var fade_time := 1.5
+
+var _base := {}
+
+func _ready() -&gt; void:
+	# Запоминаем рабочую громкость и уводим звуки зоны в тишину
+	for p in [bed, details]:
+		if p != null:
+			_base[p] = p.volume_db
+			p.volume_db = -60.0
+	body_entered.connect(_on_enter)
+	body_exited.connect(_on_exit)
+
+func _on_enter(body: Node2D) -&gt; void:
+	if not body is CharacterBody2D:
+		return
+	for p in _base:
+		create_tween().tween_property(p, "volume_db", _base[p], fade_time)
+
+func _on_exit(body: Node2D) -&gt; void:
+	if not body is CharacterBody2D:
+		return
+	for p in _base:
+		create_tween().tween_property(p, "volume_db", -60.0, fade_time)</code></pre>
+        <p>Зона ничего не включает и не выключает. Все фоны играют всегда, зона только плавно ведёт их громкость. Так переход получается без щелчков и без пауз.</p></div></li>
+      <li><input type="checkbox" id="d13s3"><div><p>Выдели ForestZone. В инспекторе появились поля Bed и Details. Нажми Assign у Bed и выбери ForestBed, у Details выбери Birds.</p></div></li>
+      <li><input type="checkbox" id="d13s4"><div><p>Продублируй зону дважды. <code>CaveZone</code>: Position x 3000, Bed: CaveBed, Details: Drips. <code>CampZone</code>: Position x 5000, Bed: CampBed, Details пусто.</p></div></li>
+      <li><input type="checkbox" id="d13s5"><div><p><kbd>F5</kbd> и пройди весь мир. На границах зон фон перетекает полторы секунды. Попробуй Fade Time 0.2 и 4: первый вариант режет ухо, второй размывает границу. Подбери свой.</p></div></li>
+      <li><input type="checkbox" id="d13s6"><div><p>Эхо в пещере. Во вкладке Audio добавь шину <code>Cave</code>, внизу у неё выбери, что она отправляет звук в SFX. Добавь на неё эффект Reverb: Room Size 0.8, Damping 0.3, Wet 0.4.</p></div></li>
+      <li><input type="checkbox" id="d13s7"><div><p>Выдели CaveZone. В инспекторе раскрой Audio Bus, поставь галочку Override и в поле Name выбери Cave. Теперь звук с 2D на конце, который прозвучит внутри зоны, может пойти через шину с эхом. Осталось научить этому проигрыватели игрока.</p></div></li>
+      <li><input type="checkbox" id="d13s8"><div><p>Звуки игрока пока обычные, без 2D. Кликни правой кнопкой по StepSound → Change Type → AudioStreamPlayer2D. Повтори для JumpSound, JumpWhoosh, LandSound и второго слоя приземления. Код менять не нужно.</p></div></li>
+      <li><input type="checkbox" id="d13s10"><div><p>У каждого из этих проигрывателей найди в инспекторе Area Mask и включи слой 1. В Godot 4.7 он по умолчанию выключен, и без него проигрыватель не замечает зону: эха не будет. Включи его и у Drips, тогда капли тоже зазвучат с эхом.</p></div></li>
+      <li><input type="checkbox" id="d13s9"><div><p><kbd>F5</kbd>. Зайди в пещеру и попрыгай. У шагов и прыжков появилось эхо, а на поляне его нет. Ты не трогал сами звуки: изменилось только место.</p></div></li>
+    </ol>
+    <p class="ear"><b>Послушай.</b> Пройди весь путь с закрытыми глазами, держа стрелку вправо. Ты должен без картинки понимать, в какой ты зоне и когда прошёл костёр.</p>
+    <p class="result"><b>В руках к концу дня:</b> три зоны с плавными переходами и пещера с эхом.</p>
+  </article>
+
+  <article class="day" data-day="14">
+    <header class="day-head">
+      <span class="day-num">14</span>
+      <div><h3>Музыка слоями</h3><p class="meta"><span class="chip">BeepBox или REAPER</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Тут у тебя преимущество перед большинством новичков: ты уже играешь. Задача необычная: написать не трек, а три слоя, которые звучат хорошо и по одному, и вместе.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d14s1"><div><p>Прими четыре ограничения, без них слои не сойдутся. Один темп: 100 ударов в минуту. Одна длина: ровно 8 тактов. Одна тональность: ля минор (только белые клавиши). Никаких длинных хвостов в конце, иначе петля щёлкнет на стыке.</p></div></li>
+      <li><input type="checkbox" id="d14s2"><div><p>Выбери путь. <b>Проще:</b> BeepBox в браузере, звук будет в стиле старых приставок. <b>Интереснее:</b> REAPER и твои записи. Настучи ритм руками по столу и коробкам под метроном в наушниках, запиши на телефон, выровняй по сетке. Бас и мелодию сыграй встроенным синтезатором ReaSynth (Insert → Virtual instrument on new track) или запиши любой инструмент, который есть дома.</p></div></li>
+      <li><input type="checkbox" id="d14s3"><div><p>Начни с барабанов, как привык. Слой <code>drums</code> должен быть лёгким: это музыка для спокойной прогулки, он будет звучать всегда.</p></div></li>
+      <li><input type="checkbox" id="d14s4"><div><p>Слой <code>bass</code>: простая линия из трёх-четырёх нот. Он включится в пещере и должен добавлять напряжение.</p></div></li>
+      <li><input type="checkbox" id="d14s5"><div><p>Слой <code>lead</code>: короткая мелодия, которую можно напеть. Она прозвучит в лагере как награда за дорогу.</p></div></li>
+      <li><input type="checkbox" id="d14s6"><div><p>Проверь все сочетания: только барабаны, барабаны с басом, все три. Каждое должно звучать как законченная музыка. Если бас без мелодии пустой, дай ему больше движения.</p></div></li>
+      <li><input type="checkbox" id="d14s7"><div><p>Экспортируй три файла одинаковой длины, в каждом звучит только один слой: <code>mus_walk_drums</code>, <code>mus_walk_bass</code>, <code>mus_walk_lead</code>. В REAPER: включай Solo на нужной дорожке и рендери с Bounds: Time selection на те же 8 тактов. В BeepBox: экспортируй песню три раза, оставляя звучать один канал, а в клетках остальных ставь паттерн 0 (это тишина).</p></div></li>
+      <li><input type="checkbox" id="d14s8"><div><p>Сделай стингер: музыкальную фразу на одну-две секунды в той же тональности, которая сыграет, когда игрок дойдёт до костра. Назови <code>mus_stinger_arrive</code>.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> три синхронных музыкальных слоя и стингер.</p>
+  </article>
+
+  <article class="day" data-day="15">
+    <header class="day-head">
+      <span class="day-num">15</span>
+      <div><h3>Адаптивная музыка и третий билд</h3><p class="meta"><span class="chip">Godot</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Сегодня ты повторишь четвёртую лабораторию в настоящей игре: музыка будет набирать слои по мере того, как игрок идёт по миру.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d15s1"><div><p>Положи слои в проект. Каждому файлу во вкладке Import включи зацикливание и нажми Reimport. Во вкладке Audio добавь шину <code>Music</code>.</p></div></li>
+      <li><input type="checkbox" id="d15s2"><div><p>Добавь в Main узел <code>Node</code> с именем <code>Music</code>, в него три AudioStreamPlayer с именами точно <code>Drums</code>, <code>Bass</code>, <code>Lead</code>. Положи слои, всем поставь Bus: Music. Autoplay не включай.</p></div></li>
+      <li><input type="checkbox" id="d15s3"><div><p>Прикрепи к узлу Music скрипт <code>music.gd</code>:</p>
+<pre><code>extends Node
+
+func _ready() -&gt; void:
+	# Все слои стартуют в один момент и дальше идут синхронно.
+	# Слышно только те, у кого поднята громкость.
+	for layer in get_children():
+		layer.volume_db = -60.0
+		layer.play()
+
+func set_layer(layer_name: String, on: bool) -&gt; void:
+	var layer: AudioStreamPlayer = get_node(layer_name)
+	var target := 0.0 if on else -60.0
+	create_tween().tween_property(layer, "volume_db", target, 2.0)</code></pre></div></li>
+      <li><input type="checkbox" id="d15s4"><div><p>Научи зоны управлять музыкой. Замени <code>zone.gd</code> целиком, новые строки выделены:</p>
+<pre><code>extends Area2D
+
+@export var bed: AudioStreamPlayer
+@export var details: AudioStreamPlayer2D
+<mark>@export var music_layers: Array[String] = ["Drums"]</mark>
+@export var fade_time := 1.5
+
+var _base := {}
+
+func _ready() -&gt; void:
+	for p in [bed, details]:
+		if p != null:
+			_base[p] = p.volume_db
+			p.volume_db = -60.0
+	body_entered.connect(_on_enter)
+	body_exited.connect(_on_exit)
+
+func _on_enter(body: Node2D) -&gt; void:
+	if not body is CharacterBody2D:
+		return
+	for p in _base:
+		create_tween().tween_property(p, "volume_db", _base[p], fade_time)
+<mark>	# Включаем слои музыки, которые записаны у этой зоны, остальные выключаем
+	var music = get_tree().current_scene.get_node_or_null("Music")
+	if music:
+		for layer_name in ["Drums", "Bass", "Lead"]:
+			music.set_layer(layer_name, layer_name in music_layers)</mark>
+
+func _on_exit(body: Node2D) -&gt; void:
+	if not body is CharacterBody2D:
+		return
+	for p in _base:
+		create_tween().tween_property(p, "volume_db", -60.0, fade_time)</code></pre></div></li>
+      <li><input type="checkbox" id="d15s5"><div><p>У каждой зоны в инспекторе появился список Music Layers. ForestZone: Drums. CaveZone: Drums и Bass (нажми Add Element и впиши). CampZone: Drums, Bass и Lead. Имена пиши точно как у узлов.</p></div></li>
+      <li><input type="checkbox" id="d15s6"><div><p><kbd>F5</kbd> и пройди мир. Музыка нигде не останавливается и не начинается заново, но в каждой зоне звучит по-своему. Вернись назад: слои уходят.</p></div></li>
+      <li><input type="checkbox" id="d15s7"><div><p>Стингер. Добавь в Main маленькую Area2D у костра (Position x 5000, y 500, CircleShape2D с Radius 150), в неё AudioStreamPlayer с именем <code>Sound</code> и стингером, Bus: Music. Скрипт:</p>
+<pre><code>extends Area2D
+
+var played := false
+
+func _ready() -&gt; void:
+	body_entered.connect(_on_enter)
+
+func _on_enter(body: Node2D) -&gt; void:
+	if body is CharacterBody2D and not played:
+		played = true
+		$Sound.play()</code></pre></div></li>
+      <li><input type="checkbox" id="d15s8"><div><p>Сведи всё вместе. Ориентир: фон слышен ровно настолько, что его замечаешь, только когда он пропал. Музыка тише шагов. Костёр вблизи громче музыки.</p></div></li>
+      <li><input type="checkbox" id="d15s9"><div><p>Собери билд в <code>builds/progulka_v1</code>, запиши проход через весь мир одним дублем и отправь. Запиши итог недели в три строки.</p></div></li>
+    </ol>
+    <p class="ear"><b>На будущее.</b> В Godot для этой задачи есть готовые ресурсы AudioStreamSynchronized и AudioStreamInteractive. Ты сделал то же самое руками и теперь понимаешь, что у них внутри.</p>
+    <p class="result"><b>В руках к концу недели:</b> билд №3, в котором звук рассказывает, где ты находишься.</p>
+  </article>
+
+  <div class="bonus">
+    <b>Задание на выходные, по желанию</b>
+    <p><b>Ночь.</b> Сделай ночную версию того же мира, не меняя ни одной картинки. Сверчки вместо птиц, сова, костёр громче, музыка реже и ниже. Покажи кому-нибудь оба видео и спроси, чем отличаются сцены.</p>
+  </div>
+
+  <div class="next-links">
+    <a href="#week-4">Неделя 4</a>
+    <a class="ghost" href="#week-2">Неделя 2</a>
+  </div>
+</section>
+
+<!-- ============================== НЕДЕЛЯ 4 ============================== -->
+<section class="view" data-view="week-4" id="view-week-4" hidden>
+  <header class="week-head">
+    <p class="eyebrow">Неделя 4 · дни 16–20</p>
+    <h1>Свой проект и шоурил</h1>
+    <p class="lead">Три недели ты шёл по инструкции. На четвёртой инструкций почти нет: ты берёшь готовую чужую игру и озвучиваешь её целиком, как это делают на работе. В конце получится ролик, который можно показывать.</p>
+    <div class="build"><b>Билд недели: игра с твоим звуком от начала до конца</b><p>Чужая игра, в которой каждый звук и вся музыка сделаны тобой, плюс ролик «до и после» на 60–90 секунд.</p></div>
+    <p class="total" data-total></p>
+  </header>
+
+  <article class="day" data-day="16">
+    <header class="day-head">
+      <span class="day-num">16</span>
+      <div><h3>Игра и список ассетов</h3><p class="meta"><span class="chip">Godot</span><span class="chip">Таблица</span><span class="chip">60–90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Работа саунд-дизайнера начинается с плана, а не со звука. Сегодня ты ничего не записываешь: ты решаешь, что именно нужно сделать.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d16s1"><div><p>Возьми готовую игру. В окне проектов Godot открой вкладку Asset Library, найди «2D Platformer Demo» или «Dodge the Creeps», нажми Download и Install. Если проект не открывается в твоей версии, скачай архив с <a href="https://github.com/godotengine/godot-demo-projects" target="_blank" rel="noopener">официальными демо</a> и импортируй папку оттуда. Другой вариант: объедини свои три билда в одну игру.</p></div></li>
+      <li><input type="checkbox" id="d16s2"><div><p>В демо уже есть звуки. Пройди по сценам игрока, врагов и предметов, найди все узлы AudioStreamPlayer и очисти у них поле Stream. Разбираться, где в чужом проекте живёт звук, это тоже часть профессии.</p></div></li>
+      <li><input type="checkbox" id="d16s3"><div><p>Поиграй десять минут в тишине. Выпиши все события, которым нужен звук.</p></div></li>
+      <li><input type="checkbox" id="d16s4"><div><p>Заведи таблицу в любой программе, хоть на бумаге. Столбцы: событие; что игрок должен почувствовать; ваншот или луп; сколько вариаций; откуда возьму (запись, синтез, библиотека); приоритет от 1 до 3; готово или нет. Должно получиться 15–25 строк.</p></div></li>
+      <li><input type="checkbox" id="d16s5"><div><p>Расставь приоритеты честно. Первый: без этого звука игра кажется сломанной (действия игрока, урон, смерть). Второй: мир и награды. Третий: украшения.</p></div></li>
+      <li><input type="checkbox" id="d16s6"><div><p>Выбери палитру: три прилагательных, которые описывают звук всей игры. Например «деревянный, тёплый, игрушечный» или «металлический, холодный, резкий». Каждый звук потом проверяй по этим словам. Именно палитра делает из набора файлов одну игру.</p></div></li>
+      <li><input type="checkbox" id="d16s7"><div><p>Найди две игры с похожим настроением и послушай по десять минут. Запиши три приёма, которые хочешь попробовать у себя.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> немая игра, список ассетов и палитра из трёх слов.</p>
+  </article>
+
+  <article class="day" data-day="17">
+    <header class="day-head">
+      <span class="day-num">17</span>
+      <div><h3>Главные звуки</h3><p class="meta"><span class="chip">Телефон</span><span class="chip">REAPER</span><span class="chip">Godot</span><span class="chip">90–120 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Сегодня делаешь всё с приоритетом 1. Работай короткими кругами: сделал звук, сразу вставил, послушал в игре, поправил.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d17s1"><div><p>Возьми первую строку списка. Запиши или собери звук, сделай вариации, если он звучит часто.</p></div></li>
+      <li><input type="checkbox" id="d17s2"><div><p>Проверь файл по пяти пунктам: перед звуком нет тишины; в конце плавное затухание; пик не выше −3 дБ; имя по схеме; звук подходит под палитру.</p></div></li>
+      <li><input type="checkbox" id="d17s3"><div><p>Вставь в игру и послушай во время игры, а не в редакторе. Не подходит? Вернись в REAPER. На один круг не больше пятнадцати минут.</p></div></li>
+      <li><input type="checkbox" id="d17s4"><div><p>Пройди так все строки с приоритетом 1. Не шлифуй: сейчас важнее, чтобы звучало всё главное, чем чтобы один звук был идеальным.</p></div></li>
+      <li><input type="checkbox" id="d17s5"><div><p>Отметь в таблице, что готово. Запиши тридцать секунд видео на память: так игра звучала в первый день.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> игра, в которой звучат все действия игрока.</p>
+  </article>
+
+  <article class="day" data-day="18">
+    <header class="day-head">
+      <span class="day-num">18</span>
+      <div><h3>Мир и музыка</h3><p class="meta"><span class="chip">REAPER</span><span class="chip">Godot</span><span class="chip">90–120 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Очередь приоритетов 2 и 3: место, враги, награды, интерфейс и музыка.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d18s1"><div><p>Сделай эмбиент уровня: один фон-петля и три-пять деталей. Приёмы те же, что на одиннадцатый и двенадцатый день.</p></div></li>
+      <li><input type="checkbox" id="d18s2"><div><p>Озвучь врагов и предметы. У врага обычно три звука: он есть (чтобы игрок слышал угрозу заранее), он атакует, он побеждён.</p></div></li>
+      <li><input type="checkbox" id="d18s3"><div><p>Напиши музыку: луп на 8 или 16 тактов минимум в двух слоях, чтобы она могла меняться. Реши сам, от чего: от числа врагов, от здоровья, от счёта.</p></div></li>
+      <li><input type="checkbox" id="d18s4"><div><p>Сделай два стингера: победа и поражение. Они должны быть в тональности музыки.</p></div></li>
+      <li><input type="checkbox" id="d18s5"><div><p>Добавь звуки интерфейса, если в игре есть меню или кнопки.</p></div></li>
+      <li><input type="checkbox" id="d18s6"><div><p>Обнови таблицу. Всё, что не успел, либо сделай завтра в первый час, либо вычеркни. Умение вычёркивать тоже часть работы.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> полностью озвученная игра, ещё не сведённая.</p>
+  </article>
+
+  <article class="day" data-day="19">
+    <header class="day-head">
+      <span class="day-num">19</span>
+      <div><h3>Микс и плейтест</h3><p class="meta"><span class="chip">Godot</span><span class="chip">Живой человек</span><span class="chip">90 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Ты слышал свои звуки сотни раз и уже не можешь судить о них честно. Сегодня сведёшь игру и покажешь её тому, кто слышит её впервые.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d19s1"><div><p>Проверь, что каждый звук стоит на своей шине: SFX, Music, UI, Ambience. На Master должен быть HardLimiter.</p></div></li>
+      <li><input type="checkbox" id="d19s2"><div><p>Запиши порядок важности сверху вниз. Обычно так: то, что происходит с игроком; угрозы; награды; музыка; фон.</p></div></li>
+      <li><input type="checkbox" id="d19s3"><div><p>Своди сверху. Опусти все шины в ноль. Подними самое важное до комфортной громкости. Затем добавляй остальное по списку, каждый раз следя, чтобы новое не закрывало предыдущее.</p></div></li>
+      <li><input type="checkbox" id="d19s4"><div><p>Добавь дакинг там, где важное тонет: музыка уступает эффектам, фон уступает музыке.</p></div></li>
+      <li><input type="checkbox" id="d19s5"><div><p>Послушай на трёх устройствах: наушники, динамики ноутбука, динамик телефона (запиши видео и открой на нём). Если на телефоне пропал какой-то важный звук, в нём слишком много низа: добавь верхний слой.</p></div></li>
+      <li><input type="checkbox" id="d19s6"><div><p>Дай поиграть одному-двум людям. Молчи и смотри. Не объясняй и не извиняйся.</p></div></li>
+      <li><input type="checkbox" id="d19s7"><div><p>После игры задай три вопроса: какой звук запомнился, какой раздражал, чего не хватило. Запиши ответы дословно.</p></div></li>
+      <li><input type="checkbox" id="d19s8"><div><p>Исправь три самые частые претензии. Только три.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу дня:</b> сведённая игра, проверенная на живых людях.</p>
+  </article>
+
+  <article class="day" data-day="20">
+    <header class="day-head">
+      <span class="day-num">20</span>
+      <div><h3>Релиз и шоурил</h3><p class="meta"><span class="chip">Godot</span><span class="chip">Видео</span><span class="chip">itch.io</span><span class="chip">90–120 минут</span><span class="count"></span></p></div>
+    </header>
+    <p class="why">Саунд-дизайнеров нанимают по ролику, в котором слышно их работу в игре. Сегодня ты сделаешь первый такой ролик и выложишь игру.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="d20s1"><div><p>Собери обычный билд для своей системы в <code>builds/final_v1</code>.</p></div></li>
+      <li><input type="checkbox" id="d20s2"><div><p>По желанию собери веб-версию, в которую играют по ссылке. Сначала важная настройка: Project → Project Settings, включи вверху Advanced Settings, открой Audio → General и в поле Default Playback Type для web выбери Stream. Без этого в браузере не работают эффекты на шинах: реверб, фильтр и дакинг пропадут.</p></div></li>
+      <li><input type="checkbox" id="d20s3"><div><p>Project → Export → Add… → Web → Export Project. Сохрани в отдельную пустую папку под именем <code>index.html</code>. Запакуй содержимое папки в zip.</p></div></li>
+      <li><input type="checkbox" id="d20s4"><div><p>На <a href="https://itch.io" target="_blank" rel="noopener">itch.io</a> создай проект: Kind of project: HTML, загрузи zip, отметь «This file will be played in the browser», размер окна 1152 на 648. Сохрани и открой страницу. Проверь звук: если он трещит, в окне экспорта Godot включи Thread Support, а на itch.io отметь SharedArrayBuffer support.</p></div></li>
+      <li><input type="checkbox" id="d20s5"><div><p>Запиши материал для ролика. Один и тот же отрезок игры дважды: сначала с выключенной шиной Master, затем со звуком. Плюс три-четыре момента, которыми гордишься.</p></div></li>
+      <li><input type="checkbox" id="d20s6"><div><p>Смонтируй 60–90 секунд в любом редакторе (в Windows есть Clipchamp). Порядок: десять секунд без звука, тот же кусок со звуком, лучшие моменты, в конце титр «Весь звук и музыка: твоё имя». Никакой чужой музыки поверх.</p></div></li>
+      <li><input type="checkbox" id="d20s7"><div><p>Напиши к ролику пять предложений: что записал сам, какой приём использовал, чем гордишься, что переделал бы.</p></div></li>
+      <li><input type="checkbox" id="d20s8"><div><p>Отправь ссылку на игру и ролик тому, кто дал тебе гайд. Пересмотри своё видео с пятого дня. Это ты месяц назад.</p></div></li>
+      <li><input type="checkbox" id="d20s9"><div><p>Итог месяца письменно. Что из четырёх ролей тебе понравилось больше: придумывать звуки, встраивать их, писать музыку или разбираться в коде? От ответа зависит, что делать дальше.</p></div></li>
+    </ol>
+    <p class="result"><b>В руках к концу месяца:</b> четыре билда, игра по ссылке и первый шоурил.</p>
+  </article>
+
+  <div class="next-links">
+    <a href="#next">Что дальше</a>
+    <a class="ghost" href="#week-3">Неделя 3</a>
+  </div>
+</section>
+
+<!-- ============================== ДАЛЬШЕ ============================== -->
+<section class="view" data-view="next" id="view-next" hidden>
+  <header class="week-head">
+    <p class="eyebrow">После месяца</p>
+    <h1>Что дальше</h1>
+    <p class="lead">У тебя есть основа: ты умеешь сделать звук, вставить его в игру и свести. Дальше три направления. Выбери одно на следующий месяц, а не все сразу.</p>
+  </header>
+
+  <h2>Три дороги</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Если понравилось</th><th>Что делать</th><th>С чего начать</th></tr></thead>
+      <tbody>
+        <tr><td>Встраивать звук</td><td>Освоить мидлварь. Это программы, в которых звук для больших игр собирают отдельно от движка. Почти в каждой вакансии требуют одну из двух: Wwise или FMOD.</td><td>Бесплатный курс <a href="https://www.audiokinetic.com/en/courses/wwise101/" target="_blank" rel="noopener">Wwise 101</a> с готовой игрой для практики. Альтернатива: <a href="https://www.fmod.com/learn" target="_blank" rel="noopener">FMOD Studio</a>, он проще для входа.</td></tr>
+        <tr><td>Придумывать звуки</td><td>Углубиться в синтез и запись. Делать переозвучки: взять минуту геймплея известной игры, убрать звук и сделать весь заново в REAPER.</td><td><a href="https://learningsynths.ableton.com" target="_blank" rel="noopener">Learning Synths</a> от Ableton: интерактивный курс по синтезу в браузере. Затем бесплатный синтезатор Vital.</td></tr>
+        <tr><td>Писать музыку</td><td>Разобраться, как адаптивная музыка устроена в больших играх: переходы между кусками, а не только слои.</td><td>Ресурс AudioStreamInteractive в Godot, затем музыкальные инструменты FMOD или Wwise.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Самый быстрый способ расти: джемы</h2>
+  <p>Геймджем это соревнование, где команды за два-три дня делают игру с нуля. Людей, которые умеют делать звук, на джемах всегда не хватает, поэтому тебя возьмут в команду даже с месяцем опыта. За один джем ты получишь настоящую задачу, настоящий срок, запись в портфолио и знакомых разработчиков.</p>
+  <p>Календарь джемов есть на <a href="https://itch.io/jams" target="_blank" rel="noopener">itch.io/jams</a>. Крупные проходят по несколько раз в год: Ludum Dare, GMTK Game Jam, Global Game Jam. Начни с небольшого джема на неделю, там спокойнее.</p>
+
+  <h2>Что смотреть и читать</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Где</th><th>Что там</th></tr></thead>
+      <tbody>
+        <tr><td>Marshall McGee, YouTube</td><td>Разборы звука известных игр простым языком. Хорошо тренирует слух.</td></tr>
+        <tr><td>Akash Thakkar, YouTube</td><td>Саунд-дизайн для игр и то, как в эту профессию попадают.</td></tr>
+        <tr><td>REAPER Mania, YouTube</td><td>Короткие уроки по каждой функции REAPER от Кенни Джойи.</td></tr>
+        <tr><td>Доклады GDC, YouTube</td><td>Звукорежиссёры больших игр рассказывают, как делали звук. Ищи по словам «GDC audio» и названию любимой игры.</td></tr>
+        <tr><td>Документация Godot</td><td>Раздел Audio: шины, эффекты, потоки. Теперь ты поймёшь её целиком.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Почти всё это на английском. Включай субтитры и перевод, а термины бери из словаря во вкладке <a href="#map">«Карта»</a>. Через пару месяцев перевод перестанет быть нужен.</p>
+
+  <h2>Привычка на каждый день</h2>
+  <p>Заведи звуковой дневник. Раз в день замечай один звук вокруг или в игре и записывай три вещи: что это было, из каких слоёв оно состоит, как бы ты сделал его сам. Занимает две минуты. Через полгода ты будешь слышать мир иначе, а в телефоне накопится коллекция записей, которой нет ни у кого.</p>
+
+  <h2>Когда покупать оборудование</h2>
+  <p>Пока не покупай. Телефон и любые наушники покрывают первые месяцы. Первая покупка, которая реально что-то изменит: закрытые студийные наушники. Вторая: портативный рекордер. Обе имеют смысл, когда ты упрёшься в предел того, что есть, и точно будешь знать, чего тебе не хватает.</p>
+
+  <h2>Тому, кто ведёт</h2>
+  <div class="note">
+    <p>Этот блок для человека, который дал гайд. От тебя нужно немного, но регулярно.</p>
+    <ul>
+      <li>В конце каждой недели приходит билд и видео. Запусти в наушниках в тот же день и ответь на два вопроса: какой звук понравился и какой раздражает. Быстрый ответ важнее подробного.</li>
+      <li>Хвали конкретное: «перезарядка звучит дорого», а не «молодец».</li>
+      <li>Если неделя сорвалась, не переносите весь план. Пусть сделает сокращённый билд из того, что есть, и идёт дальше. Привычка заканчивать важнее полноты.</li>
+      <li>На девятнадцатый день нужен живой игрок. Если других нет, это ты.</li>
+    </ul>
+  </div>
+
+  <div class="next-links">
+    <a href="#map">К карте</a>
+    <a class="ghost" href="#week-1">К неделе 1</a>
+  </div>
+</section>
+
+</main>
+
+<script src="app.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>
